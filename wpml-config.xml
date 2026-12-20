@@ -4,6 +4,7 @@
 			<key name="hotel">
 				<key name="name" />
 				<key name="description" />
+				<key name="address_full" />
 				<key name="street" />
 				<key name="locality" />
 				<key name="region" />
