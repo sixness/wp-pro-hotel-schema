@@ -35,7 +35,7 @@
 	font-weight: 600;
 }
 .wpphi__answer { color: var(--wpphi-answer); line-height: 1.6; }
-.wpphi__answer a { text-decoration: underline; }
+.wpphi .wpphi__answer a { text-decoration: underline; }
 
 .wpphi__icon {
 	flex: 0 0 auto;

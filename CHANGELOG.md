@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1 — 2026-12-20
+- Fix: Room Compare buttons and room names took the theme's / Elementor kit's link colour and font (e.g. dark "Book now" text on a dark button), and their style settings in Elementor had no effect. They now always use the widget's own settings, on hover too.
+
 ## 1.5.0 — 2026-12-20
 - New Elementor widget **Room Compare** (WP Pro category) and shortcode `[wpp_room_compare]`: the rooms compared in a table, read through the Rooms mapping (Hotel Schema → Rooms & Offers), so the numbers always match the HotelRoom schema.
   - **One room per row** (turns into one card per room on phones) or **rooms side by side** (first column stays in place while the table scrolls on phones).

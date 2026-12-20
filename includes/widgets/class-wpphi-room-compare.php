@@ -336,7 +336,7 @@ class WPPHI_Room_Compare_Widget extends Widget_Base {
 			array(
 				'name'     => 'name_typo',
 				'label'    => esc_html__( 'Room name', 'wp-pro-hotel-schema' ),
-				'selector' => '{{WRAPPER}} .wpphi-cmp__name',
+				'selector' => '{{WRAPPER}} .wpphi-cmp a.wpphi-cmp__name',
 			)
 		);
 		$this->add_control(
@@ -344,7 +344,7 @@ class WPPHI_Room_Compare_Widget extends Widget_Base {
 			array(
 				'label'     => esc_html__( 'Room name colour', 'wp-pro-hotel-schema' ),
 				'type'      => Controls_Manager::COLOR,
-				'selectors' => array( '{{WRAPPER}} .wpphi-cmp__name' => 'color: {{VALUE}};' ),
+				'selectors' => array( '{{WRAPPER}} .wpphi-cmp' => '--wpphi-cmp-name: {{VALUE}};' ),
 			)
 		);
 		$this->add_group_control(
@@ -385,7 +385,7 @@ class WPPHI_Room_Compare_Widget extends Widget_Base {
 			Group_Control_Typography::get_type(),
 			array(
 				'name'     => 'btn_typo',
-				'selector' => '{{WRAPPER}} .wpphi-cmp__btn',
+				'selector' => '{{WRAPPER}} .wpphi-cmp a.wpphi-cmp__btn',
 			)
 		);
 		foreach ( array(

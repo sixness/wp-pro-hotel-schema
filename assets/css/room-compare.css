@@ -63,15 +63,16 @@
 	margin: 0 0 10px;
 	border-radius: 2px;
 }
-.wpphi-cmp__name { font-weight: 600; text-decoration: none; color: inherit; }
-.wpphi-cmp__name:hover { text-decoration: underline; }
+.wpphi-cmp a.wpphi-cmp__name { font-weight: 600; text-decoration: none; color: var(--wpphi-cmp-name, inherit); }
+.wpphi-cmp a.wpphi-cmp__name:hover { text-decoration: underline; color: var(--wpphi-cmp-name, inherit); }
 .wpphi-cmp__list { margin: 0; padding: 0; list-style: none; }
 .wpphi-cmp__list li { margin: 0 0 2px; padding: 0; }
 .wpphi-cmp__more { display: inline-block; margin-top: 4px; opacity: .7; font-size: .9em; }
 .wpphi-cmp td.is-empty::after { content: "–"; opacity: .4; }
 
 .wpphi-cmp__btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.wpphi-cmp__btn {
+/* "a." + two classes: stronger than the theme's / Elementor kit's link rules (.elementor-kit-N a, a:hover). */
+.wpphi-cmp a.wpphi-cmp__btn {
 	display: inline-block;
 	padding: .6em 1.1em;
 	border: 1px solid;
@@ -82,9 +83,15 @@
 	white-space: nowrap;
 	transition: opacity .2s;
 }
-.wpphi-cmp__btn:hover { opacity: .8; text-decoration: none; }
-.wpphi-cmp__btn--view { color: var(--wpphi-cmp-view-fg); background: var(--wpphi-cmp-view-bg); border-color: var(--wpphi-cmp-view-bd); }
-.wpphi-cmp__btn--book { color: var(--wpphi-cmp-book-fg); background: var(--wpphi-cmp-book-bg); border-color: var(--wpphi-cmp-book-bd); }
+.wpphi-cmp a.wpphi-cmp__btn:hover, .wpphi-cmp a.wpphi-cmp__btn:focus { opacity: .8; text-decoration: none; }
+.wpphi-cmp a.wpphi-cmp__btn--view,
+.wpphi-cmp a.wpphi-cmp__btn--view:hover,
+.wpphi-cmp a.wpphi-cmp__btn--view:focus,
+.wpphi-cmp a.wpphi-cmp__btn--view:visited { color: var(--wpphi-cmp-view-fg); background: var(--wpphi-cmp-view-bg); border-color: var(--wpphi-cmp-view-bd); }
+.wpphi-cmp a.wpphi-cmp__btn--book,
+.wpphi-cmp a.wpphi-cmp__btn--book:hover,
+.wpphi-cmp a.wpphi-cmp__btn--book:focus,
+.wpphi-cmp a.wpphi-cmp__btn--book:visited { color: var(--wpphi-cmp-book-fg); background: var(--wpphi-cmp-book-bg); border-color: var(--wpphi-cmp-book-bd); }
 
 /* One room per row */
 .wpphi-cmp--rows .wpphi-cmp__room { min-width: calc(var(--wpphi-cmp-img) + 20px); }
