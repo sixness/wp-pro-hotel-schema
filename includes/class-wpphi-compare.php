@@ -185,7 +185,7 @@ class WPPHI_Compare {
 						}
 					}
 					arsort( $all ); // most shared first
-					echo '<tr class="wpphi-cmp__group"><th scope="rowgroup" colspan="' . ( count( $rooms ) + 1 ) . '">' . esc_html( $label( $r ) ) . '</th></tr>';
+					echo '<tr class="wpphi-cmp__group"><th scope="rowgroup" colspan="' . ( count( $rooms ) + 1 ) . '"><span class="wpphi-cmp__group-label">' . esc_html( $label( $r ) ) . '</span></th></tr>';
 					foreach ( array_keys( $all ) as $am ) {
 						echo '<tr class="wpphi-cmp__row wpphi-cmp__row--amenity"><th scope="row">' . esc_html( $am ) . '</th>';
 						foreach ( $rooms as $f ) {

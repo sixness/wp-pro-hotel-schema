@@ -16,6 +16,7 @@
 	--wpphi-cmp-book-bg: #222;
 	--wpphi-cmp-book-bd: var(--wpphi-cmp-book-bg);
 	--wpphi-cmp-radius: 0px;
+	--wpphi-cmp-sticky-bg: #fff;
 	color: var(--wpphi-cmp-text);
 }
 .wpphi-cmp *, .wpphi-cmp *::before, .wpphi-cmp *::after { box-sizing: border-box; }
@@ -30,7 +31,7 @@
 	border: 0;
 	font-size: inherit;
 }
-.wpphi-cmp th, .wpphi-cmp td {
+.wpphi-cmp .wpphi-cmp__table th, .wpphi-cmp .wpphi-cmp__table td {
 	word-break: normal;
 	overflow-wrap: normal;
 	hyphens: manual;
@@ -42,8 +43,8 @@
 	background: none;
 	line-height: 1.5;
 }
-.wpphi-cmp thead th {
-	background: var(--wpphi-cmp-head-bg);
+.wpphi-cmp .wpphi-cmp__table thead th {
+	background-color: var(--wpphi-cmp-head-bg);
 	color: var(--wpphi-cmp-head);
 	font-weight: 600;
 	font-size: .85em;
@@ -52,7 +53,7 @@
 	vertical-align: bottom;
 	white-space: nowrap;
 }
-.wpphi-cmp tbody tr:nth-child(even) > * { background: var(--wpphi-cmp-stripe); }
+.wpphi-cmp .wpphi-cmp__table tbody tr:nth-child(even) > * { background-color: var(--wpphi-cmp-stripe); }
 .wpphi-cmp__img {
 	display: block;
 	width: var(--wpphi-cmp-img);
@@ -101,18 +102,32 @@
 /* Rooms side by side */
 .wpphi-cmp--columns .wpphi-cmp__room { min-width: var(--wpphi-cmp-col); width: var(--wpphi-cmp-col); text-transform: none; letter-spacing: 0; font-size: 1em; white-space: normal; vertical-align: top; }
 .wpphi-cmp--columns .wpphi-cmp__room .wpphi-cmp__img { width: 100%; }
-.wpphi-cmp--columns tbody th[scope="row"] {
+/* First column stays in place while the table scrolls: it needs a solid background. */
+.wpphi-cmp--columns .wpphi-cmp__table tbody th[scope="row"],
+.wpphi-cmp--columns .wpphi-cmp__table thead .wpphi-cmp__corner,
+.wpphi-cmp--columns .wpphi-cmp__table .wpphi-cmp__row--actions > td:first-child {
 	position: sticky;
 	left: 0;
-	z-index: 1;
-	background: var(--wpphi-cmp-head-bg, #fff);
+	z-index: 2;
+	background-color: var(--wpphi-cmp-sticky-bg);
+	box-shadow: 6px 0 8px -6px rgba(0, 0, 0, .15);
+}
+.wpphi-cmp--columns .wpphi-cmp__table tbody tr:nth-child(even) > th[scope="row"] {
+	background-color: var(--wpphi-cmp-sticky-bg);
+	background-image: linear-gradient(var(--wpphi-cmp-stripe), var(--wpphi-cmp-stripe));
+}
+.wpphi-cmp--columns .wpphi-cmp__table tbody th[scope="row"] {
 	font-weight: 600;
 	color: var(--wpphi-cmp-head);
 	min-width: 140px;
+	max-width: 220px;
 }
-.wpphi-cmp--columns thead .wpphi-cmp__corner { position: sticky; left: 0; z-index: 2; background: var(--wpphi-cmp-head-bg); }
+.wpphi-cmp--columns .wpphi-cmp__table thead .wpphi-cmp__corner { z-index: 3; }
+/* The "Amenities" group title also stays at the left. */
+.wpphi-cmp--columns .wpphi-cmp__group th { background-color: var(--wpphi-cmp-sticky-bg); }
+.wpphi-cmp--columns .wpphi-cmp__group-label { position: sticky; left: 16px; display: inline-block; }
 .wpphi-cmp--columns .wpphi-cmp__group th { padding-top: 24px; font-weight: 600; text-transform: uppercase; font-size: .85em; letter-spacing: .04em; color: var(--wpphi-cmp-head); }
-.wpphi-cmp--columns tbody .wpphi-cmp__row--amenity th[scope="row"] { font-weight: 400; }
+.wpphi-cmp--columns .wpphi-cmp__table tbody .wpphi-cmp__row--amenity th[scope="row"] { font-weight: 400; }
 .wpphi-cmp--columns td.is-yes, .wpphi-cmp--columns td.is-no { text-align: center; }
 .wpphi-cmp--columns td.is-yes { color: var(--wpphi-cmp-yes); font-weight: 600; }
 .wpphi-cmp--columns td.is-no { opacity: .35; }
@@ -136,5 +151,5 @@
 	.wpphi-cmp--rows .wpphi-cmp__col--actions .wpphi-cmp__btns { flex-direction: row; }
 	.wpphi-cmp--rows .wpphi-cmp__col--actions .wpphi-cmp__btn { flex: 1 1 0; }
 	.wpphi-cmp--columns .wpphi-cmp__room { min-width: 180px; width: 180px; }
-	.wpphi-cmp--columns tbody th[scope="row"] { min-width: 150px; }
+	.wpphi-cmp--columns .wpphi-cmp__table tbody th[scope="row"] { min-width: 130px; max-width: 150px; }
 }

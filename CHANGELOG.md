@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2 — 2026-12-20
+- Fix: Room Compare side by side — when the table scrolled sideways on a phone, the values slid under the first column and showed through it. The first column (and the "Amenities" title) now has a solid background (new setting *First column background*, white by default) and a light shadow.
+- Fix: the theme's table styles (e.g. Hello Elementor's grey rows and cell borders) no longer show through Room Compare.
+
 ## 1.5.1 — 2026-12-20
 - Fix: Room Compare buttons and room names took the theme's / Elementor kit's link colour and font (e.g. dark "Book now" text on a dark button), and their style settings in Elementor had no effect. They now always use the widget's own settings, on hover too.
 

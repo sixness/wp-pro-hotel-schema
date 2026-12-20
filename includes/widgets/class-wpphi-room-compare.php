@@ -268,6 +268,16 @@ class WPPHI_Room_Compare_Widget extends Widget_Base {
 			)
 		);
 		$this->add_control(
+			'sticky_bg',
+			array(
+				'label'       => esc_html__( 'First column background', 'wp-pro-hotel-schema' ),
+				'type'        => Controls_Manager::COLOR,
+				'description' => esc_html__( 'Rooms side by side: the first column stays in place while the table scrolls; give it the page\'s background colour.', 'wp-pro-hotel-schema' ),
+				'selectors'   => array( '{{WRAPPER}} .wpphi-cmp' => '--wpphi-cmp-sticky-bg: {{VALUE}};' ),
+				'condition'   => array( 'layout' => 'columns' ),
+			)
+		);
+		$this->add_control(
 			'stripe_bg',
 			array(
 				'label'     => esc_html__( 'Alternate row background', 'wp-pro-hotel-schema' ),
