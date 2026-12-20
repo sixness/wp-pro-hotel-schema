@@ -51,6 +51,20 @@ class WPPHI_Admin {
 			);
 		}
 		wp_add_inline_script( 'wpphi-admin', 'window.wpphiSources = ' . wp_json_encode( $src ) . ';', 'before' );
+		$hs = array();
+		foreach ( array_keys( WPPHI_Source::choices() ) as $k ) {
+			$vals = array();
+			foreach ( array_keys( WPPHI_Source::source_fields( $k ) ) as $f ) {
+				$v           = WPPHI_Source::field_value( $k, $f );
+				$vals[ $f ] = is_scalar( $v ) ? wp_html_excerpt( wp_strip_all_tags( (string) $v ), 160, '…' ) : ( is_array( $v ) && isset( $v['url'] ) ? $v['url'] : '' );
+			}
+			$hs[ $k ] = array(
+				'fields' => WPPHI_Source::source_fields( $k ),
+				'values' => $vals,
+				'guess'  => WPPHI_Source::guess( $k ),
+			);
+		}
+		wp_add_inline_script( 'wpphi-admin', 'window.wpphiHotelSources = ' . wp_json_encode( $hs ) . ';', 'before' );
 	}
 
 	/* ---------------------------------------------------------------------
@@ -129,10 +143,31 @@ class WPPHI_Admin {
 				'media' => false,
 			)
 		);
-		$val  = WPPHI_Settings::hotel( $key );
-		$name = 'wpphi[hotel][' . $key . ']';
-		$id   = 'wpphi-hotel-' . $key;
-		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td>';
+		$val    = WPPHI_Settings::typed( $key );
+		$name   = 'wpphi[hotel][' . $key . ']';
+		$id     = 'wpphi-hotel-' . $key;
+		$src    = WPPHI_Source::source();
+		$map    = WPPHI_Source::map();
+		$can    = array_key_exists( $key, WPPHI_Source::fields() );
+		$mapped = $can && '' !== $src && ! empty( $map[ $key ] );
+		echo '<tr class="wpphi-hrow' . ( $mapped ? ' is-mapped' : '' ) . '" data-key="' . esc_attr( $key ) . '"><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td>';
+		if ( $can ) {
+			echo '<div class="wpphi-from-wrap"' . ( '' === $src ? ' hidden' : '' ) . '>';
+			$multi = 'same_as' === $key;
+			echo '<select class="wpphi-map" data-key="' . esc_attr( $key ) . '" name="wpphi[hotel_src][map][' . esc_attr( $key ) . ']' . ( $multi ? '[]" multiple size="6' : '' ) . '">';
+			if ( ! $multi ) {
+				echo '<option value="">' . esc_html__( '— Type it here —', 'wp-pro-hotel-info' ) . '</option>';
+			}
+			$cur = isset( $map[ $key ] ) ? (array) $map[ $key ] : array();
+			foreach ( '' !== $src ? WPPHI_Source::source_fields( $src ) : array() as $k => $l ) {
+				echo '<option value="' . esc_attr( $k ) . '"' . selected( in_array( (string) $k, array_map( 'strval', $cur ), true ), true, false ) . '>' . esc_html( $l ) . '</option>';
+			}
+			echo '</select>';
+			$now = $mapped ? WPPHI_Settings::hotel( $key ) : '';
+			echo '<div class="wpphi-from">' . ( '' !== $now ? '<span class="dashicons dashicons-admin-links"></span> ' . esc_html( wp_html_excerpt( str_replace( "\n", ' · ', $now ), 160, '…' ) ) : '<em>' . esc_html__( 'Empty in the source', 'wp-pro-hotel-info' ) . '</em>' ) . '</div>';
+			echo '</div>';
+		}
+		echo '<div class="wpphi-typed">';
 		if ( $args['rows'] ) {
 			echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="' . (int) $args['rows'] . '" class="large-text" placeholder="' . esc_attr( $args['ph'] ) . '">' . esc_textarea( $val ) . '</textarea>';
 		} else {
@@ -144,7 +179,7 @@ class WPPHI_Admin {
 		if ( $args['desc'] ) {
 			echo '<p class="description">' . wp_kses_post( $args['desc'] ) . '</p>';
 		}
-		echo '</td></tr>';
+		echo '</div></td></tr>';
 	}
 
 	private static function policy_row( $id, $p, $template = false ) {
@@ -308,6 +343,19 @@ class WPPHI_Admin {
 
 				<?php /* ---------------- Hotel ---------------- */ ?>
 				<section class="wpphi-panel" data-panel="hotel"<?php echo 'hotel' === $tab ? '' : ' hidden'; ?>>
+					<div class="wpphi-box wpphi-srcbox">
+						<h3><?php esc_html_e( 'Where the facts come from', 'wp-pro-hotel-info' ); ?></h3>
+						<p>
+							<select name="wpphi[hotel_src][source]" class="wpphi-hsource">
+								<option value=""><?php esc_html_e( 'Typed here in Hotel Info', 'wp-pro-hotel-info' ); ?></option>
+								<?php foreach ( WPPHI_Source::choices() as $k => $l ) : ?>
+									<option value="<?php echo esc_attr( $k ); ?>" <?php selected( WPPHI_Source::source(), $k ); ?>><?php echo esc_html( $l ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<button type="button" class="button wpphi-hdetect"<?php echo '' === WPPHI_Source::source() ? ' hidden' : ''; ?>><?php esc_html_e( 'Detect fields', 'wp-pro-hotel-info' ); ?></button>
+						</p>
+						<p class="description"><?php esc_html_e( 'If the site already keeps its address, phone and links in a "Site Info" options page or post, choose it: each field below can then point to its field (shown with a link icon), so the widget, shortcodes and schema always follow it. Fields it doesn\'t have stay typed here.', 'wp-pro-hotel-info' ); ?></p>
+					</div>
 					<h2><?php esc_html_e( 'Hotel', 'wp-pro-hotel-info' ); ?></h2>
 					<table class="form-table" role="presentation">
 						<tr><th scope="row"><label for="wpphi-hotel-type"><?php esc_html_e( 'Type', 'wp-pro-hotel-info' ); ?></label></th><td>
@@ -326,6 +374,7 @@ class WPPHI_Admin {
 					<h2><?php esc_html_e( 'Address', 'wp-pro-hotel-info' ); ?></h2>
 					<table class="form-table" role="presentation">
 						<?php
+						self::text( 'address_full', __( 'Address (one text)', 'wp-pro-hotel-info' ), array( 'rows' => 2, 'desc' => __( 'Optional: the address as one text, shown as is. When the parts below are empty, schema uses it as the street address. The parts below are better for Google.', 'wp-pro-hotel-info' ) ) );
 						self::text( 'street', __( 'Street address', 'wp-pro-hotel-info' ), array( 'ph' => '111 Moo 5, Chaweng Beach, Bophut' ) );
 						self::text( 'locality', __( 'City / district', 'wp-pro-hotel-info' ), array( 'ph' => 'Ko Samui' ) );
 						self::text( 'region', __( 'Province / region', 'wp-pro-hotel-info' ), array( 'ph' => 'Surat Thani' ) );
@@ -343,6 +392,7 @@ class WPPHI_Admin {
 						self::text( 'phone', __( 'Phone', 'wp-pro-hotel-info' ), array( 'ph' => '+66 77 913 555', 'desc' => __( 'With the country code, as you want it shown.', 'wp-pro-hotel-info' ) ) );
 						self::text( 'email', __( 'Email', 'wp-pro-hotel-info' ), array( 'type' => 'email' ) );
 						self::text( 'line_id', __( 'LINE ID', 'wp-pro-hotel-info' ), array( 'ph' => '@hotelname', 'desc' => __( 'Official account ID such as @hotelname, or a full LINE link.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'booking_url', __( 'Booking link', 'wp-pro-hotel-info' ), array( 'type' => 'url', 'desc' => __( 'The booking engine page. Added to the Hotel schema as a reserve action.', 'wp-pro-hotel-info' ) ) );
 						self::text( 'website', __( 'Website', 'wp-pro-hotel-info' ), array( 'type' => 'url', 'ph' => home_url( '/' ), 'desc' => __( 'Empty = this site.', 'wp-pro-hotel-info' ) ) );
 						self::text( 'same_as', __( 'Social & review profiles', 'wp-pro-hotel-info' ), array( 'rows' => 3, 'ph' => "https://www.facebook.com/…\nhttps://www.instagram.com/…\nhttps://www.tripadvisor.com/…", 'desc' => __( 'One link per line (schema sameAs). The LINE link is added automatically.', 'wp-pro-hotel-info' ) ) );
 						?>

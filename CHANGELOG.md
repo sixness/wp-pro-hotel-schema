@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — 2026-12-20
+- **Facts from the site's own Site Info**: on the Hotel tab, choose where the facts come from — typed in Hotel Info, an **ACF options page** (e.g. *Site Info.*) or a post of a site-info post type. Each field can then point to one of its fields (shown with a link icon and its current value); fields it doesn't have stay typed here. **Detect fields** links them from the field names. Everything — widget, shortcodes, dynamic tags, schema — follows the source, so the data lives in one place. WPML: the post of the current language is used.
+- Social & review profiles can come from several fields at once (Facebook, Instagram, TripAdvisor, YouTube …).
+- New fields **Address (one text)** — shown as is; schema uses it as the street address and picks out the postcode when the parts are empty — and **Booking link** — added to the Hotel schema as a `ReserveAction`; `[wpp_hotel field="booking_url"]`.
+- Times from a source are read as written ("2 PM", "14.00", "12:00 noon").
+- Phone links drop the "(0)" of numbers written like "+66 (0)76 391 123".
+
 ## 1.1.0 — 2026-12-20
 - New **Rooms & Offers** tab: point each item to the field the site already uses (ACF fields — text, number, wysiwyg, gallery, image, taxonomy, true/false, date picker, relationship —, taxonomies, post meta, title / excerpt / featured image). **Detect fields** fills the choices from the field names.
 - Room pages get **HotelRoom**: description, photos, max guests (reads "2 Adults + 1 Child, 3 Adults" as 3), size (m² or ft²), bed types, view and amenities, optional price from, linked to the hotel.

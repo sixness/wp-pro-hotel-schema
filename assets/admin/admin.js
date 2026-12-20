@@ -96,6 +96,60 @@
 		setTimeout(function () { $box.find('.wpphi-detected').fadeOut(400, function () { $(this).remove(); }); }, 4000);
 	});
 
+	// Hotel facts from a site-info source (ACF options page or post).
+	var hsrc = window.wpphiHotelSources || {};
+	function fromText(src, key, $sel) {
+		var vals = (hsrc[src] || {}).values || {};
+		var keys = [].concat($sel.val() || []);
+		var out = keys.map(function (k) { return vals[k] || ''; }).filter(Boolean).join(' · ');
+		return out;
+	}
+	function refreshRow($row) {
+		var $sel = $row.find('.wpphi-map');
+		var src = $wrap.find('.wpphi-hsource').val();
+		var v = [].concat($sel.val() || []).filter(Boolean);
+		var on = !!src && v.length > 0;
+		$row.toggleClass('is-mapped', on);
+		if (on) {
+			var t = fromText(src, $row.data('key'), $sel);
+			$row.find('.wpphi-from').html(t ? '<span class="dashicons dashicons-admin-links"></span> ' : '<em>Empty in the source</em>')
+				.append(document.createTextNode(t));
+		}
+	}
+	$wrap.on('change', '.wpphi-map', function () { refreshRow($(this).closest('.wpphi-hrow')); });
+	$wrap.on('change', '.wpphi-hsource', function () {
+		var src = $(this).val();
+		var fields = (hsrc[src] || {}).fields || {};
+		$wrap.find('.wpphi-from-wrap').attr('hidden', !src);
+		$wrap.find('.wpphi-hdetect').attr('hidden', !src);
+		$wrap.find('.wpphi-map').each(function () {
+			var $s = $(this);
+			var multi = $s.prop('multiple');
+			$s.empty();
+			if (!multi) { $s.append($('<option value="">').text('— Type it here —')); }
+			$.each(fields, function (k, l) { $s.append($('<option>').val(k).text(l)); });
+			refreshRow($s.closest('.wpphi-hrow'));
+		});
+	});
+	$wrap.on('click', '.wpphi-hdetect', function () {
+		var src = $wrap.find('.wpphi-hsource').val();
+		var g = (hsrc[src] || {}).guess || {};
+		var n = 0;
+		$wrap.find('.wpphi-map').each(function () {
+			var $s = $(this);
+			var guess = g[$s.data('key')];
+			var cur = [].concat($s.val() || []).filter(Boolean);
+			if (!cur.length && guess && (guess.length || guess === 0)) {
+				$s.val(guess).addClass('wpphi-guessed');
+				refreshRow($s.closest('.wpphi-hrow'));
+				n++;
+			}
+		});
+		$(this).after($('<span class="wpphi-detected">').text(' ' + n + ' linked — check, then save.'));
+		var $b = $(this);
+		setTimeout(function () { $b.siblings('.wpphi-detected').fadeOut(400, function () { $(this).remove(); }); }, 4000);
+	});
+
 	// Media picker for image URLs.
 	$wrap.on('click', '.wpphi-media', function (e) {
 		e.preventDefault();

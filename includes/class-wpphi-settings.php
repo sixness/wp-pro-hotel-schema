@@ -87,6 +87,7 @@ class WPPHI_Settings {
 				'type'          => 'Hotel',
 				'name'          => '',
 				'description'   => '',
+				'address_full'  => '',
 				'street'        => '',
 				'locality'      => '',
 				'region'        => '',
@@ -97,6 +98,7 @@ class WPPHI_Settings {
 				'line_id'       => '',
 				'website'       => '',
 				'map_url'       => '',
+				'booking_url'   => '',
 				'lat'           => '',
 				'lng'           => '',
 				'image'         => '',
@@ -118,6 +120,10 @@ class WPPHI_Settings {
 			'display'  => array(
 				'time_format' => '',
 			),
+			'hotel_src' => array(
+				'source' => '',
+				'map'    => array(),
+			),
 		) + WPPHI_Content::defaults();
 	}
 
@@ -133,7 +139,7 @@ class WPPHI_Settings {
 			return self::$cache;
 		}
 		$out = array();
-		foreach ( array( 'hotel', 'schema', 'display' ) as $group ) {
+		foreach ( array( 'hotel', 'schema', 'display', 'hotel_src' ) as $group ) {
 			$out[ $group ] = array_merge( $defaults[ $group ], isset( $saved[ $group ] ) && is_array( $saved[ $group ] ) ? $saved[ $group ] : array() );
 		}
 		foreach ( array( 'rooms', 'offers' ) as $kind ) {
@@ -163,8 +169,17 @@ class WPPHI_Settings {
 		self::$cache = null;
 	}
 
-	/** One raw hotel field. */
+	/** One hotel field: from the site-info source when it is mapped there, otherwise as typed here. */
 	public static function hotel( $key ) {
+		$from = WPPHI_Source::hotel( $key );
+		if ( null !== $from ) {
+			return $from;
+		}
+		return self::typed( $key );
+	}
+
+	/** The value typed in Hotel Info (ignoring the site-info source). */
+	public static function typed( $key ) {
 		$s = self::get();
 		return isset( $s['hotel'][ $key ] ) ? (string) $s['hotel'][ $key ] : '';
 	}
@@ -214,7 +229,8 @@ class WPPHI_Settings {
 	}
 
 	public static function phone_link() {
-		$p = preg_replace( '/[^0-9+]/', '', self::hotel( 'phone' ) );
+		// "+66 (0)76 391 123" → +6676391123: the trunk 0 in brackets is not dialled from abroad.
+		$p = preg_replace( '/[^0-9+]/', '', preg_replace( '/\(0\)/', '', self::hotel( 'phone' ) ) );
 		return '' !== $p ? 'tel:' . $p : '';
 	}
 
@@ -234,6 +250,10 @@ class WPPHI_Settings {
 
 	/** Address on one line. */
 	public static function address() {
+		$full = trim( preg_replace( '/\s*[\r\n]+\s*/', ', ', self::hotel( 'address_full' ) ) );
+		if ( '' !== $full ) {
+			return rtrim( $full, '.' );
+		}
 		$parts = array();
 		foreach ( array( 'street', 'locality', 'region', 'postal' ) as $k ) {
 			$v = trim( self::hotel( $k ) );
@@ -347,6 +367,8 @@ class WPPHI_Settings {
 				return self::line_url();
 			case 'website':
 				return self::website();
+			case 'booking_url':
+				return self::hotel( 'booking_url' );
 			case 'map_url':
 				return self::map_link();
 			case 'checkin_time':
@@ -367,6 +389,7 @@ class WPPHI_Settings {
 			'line_id'       => 'LINE ID',
 			'checkin_time'  => 'Check-in time',
 			'checkout_time' => 'Check-out time',
+			'booking_url'   => 'Booking link',
 			'description'   => 'Description',
 			'street'        => 'Street address',
 			'locality'      => 'City / district',
@@ -390,6 +413,7 @@ class WPPHI_Settings {
 			'line_url'   => 'LINE add-friend link',
 			'map_url'    => 'Map link',
 			'website'    => 'Website',
+			'booking_url' => 'Booking link',
 		);
 	}
 
@@ -412,6 +436,7 @@ class WPPHI_Settings {
 			switch ( $k ) {
 				case 'description':
 				case 'same_as':
+				case 'address_full':
 					$v = sanitize_textarea_field( $v );
 					break;
 				case 'email':
@@ -419,6 +444,7 @@ class WPPHI_Settings {
 					break;
 				case 'website':
 				case 'map_url':
+				case 'booking_url':
 				case 'image':
 				case 'logo':
 					$v = esc_url_raw( trim( $v ) );
@@ -495,6 +521,7 @@ class WPPHI_Settings {
 		}
 		$out['display']['time_format'] = isset( $in['display']['time_format'] ) ? sanitize_text_field( wp_unslash( $in['display']['time_format'] ) ) : '';
 		$out                           = array_merge( $out, WPPHI_Content::sanitize( $in ) );
+		$out['hotel_src']              = WPPHI_Source::sanitize( isset( $in['hotel_src'] ) ? $in['hotel_src'] : array() );
 
 		return $out;
 	}

@@ -38,6 +38,9 @@ Group **Hotel Info**: *Hotel Info* (any text field or policy answer) and *Hotel 
 - **FAQPage** only on pages that show Policy Facts, with only the policies shown there; several blocks on one page become one FAQPage. Nothing is added in the Elementor editor.
 - Filters: `wpphi_hotel_schema`, `wpphi_faq_schema`.
 
+### Facts from the site's own Site Info
+If the site already keeps its address, phone and links in an **ACF options page** (e.g. *Site Info.*) or a site-info post, choose it under **Hotel → Where the facts come from** and click **Detect fields**. Each field then points to the source field (shown with a link icon and its current value), so editors keep updating the place they know and everything here follows. Fields the source doesn't have (name, coordinates, check-in times, stars …) stay typed in Hotel Info.
+
 ## Part 2 — Rooms & Offers schema
 
 **Hotel Info → Rooms & Offers**: choose the post type of the rooms and of the offers, then point each item to the field the site already uses (ACF field, taxonomy, post meta, title, excerpt, featured image). **Detect fields** fills the choices from the field names; check and save. A preview shows the schema of the first item.

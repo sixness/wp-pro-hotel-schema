@@ -159,6 +159,14 @@ class WPPHI_Schema {
 				$address[ $prop ] = $h( $k );
 			}
 		}
+		$full = trim( preg_replace( '/\s*[\r\n]+\s*/', ', ', $h( 'address_full' ) ) );
+		if ( '' !== $full && empty( $address['streetAddress'] ) ) {
+			// One address text (e.g. from Site Info): the whole line as streetAddress, postcode picked out.
+			$address['streetAddress'] = rtrim( $full, '.' );
+			if ( empty( $address['postalCode'] ) && preg_match( '/\b(\d{5})\b/', $full, $pm ) ) {
+				$address['postalCode'] = $pm[1];
+			}
+		}
 		if ( count( $address ) > 2 ) { // more than @type + country
 			$node['address'] = $address;
 		}
@@ -203,6 +211,16 @@ class WPPHI_Schema {
 			if ( isset( $pets['pets'] ) ) {
 				$node['petsAllowed'] = $pets['pets']['answer'];
 			}
+		}
+
+		if ( $h( 'booking_url' ) ) {
+			$node['potentialAction'] = array(
+				'@type'  => 'ReserveAction',
+				'target' => array(
+					'@type'       => 'EntryPoint',
+					'urlTemplate' => $h( 'booking_url' ),
+				),
+			);
 		}
 
 		$same = array_filter( array_map( 'trim', preg_split( '/[\r\n]+/', (string) $h( 'same_as' ) ) ) );

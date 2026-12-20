@@ -53,3 +53,13 @@
 .wpphi-box .wpphi-guessed { outline: 2px solid #72aee6; }
 .wpphi-detected { color: #2271b1; }
 .wpphi-prev summary { cursor: pointer; color: #2271b1; margin-top: 8px; }
+
+.wpphi-srcbox { max-width: 980px; }
+.wpphi-srcbox p { margin: 10px 0; }
+.wpphi-hsource { min-width: 340px; }
+.wpphi-from-wrap { margin-bottom: 6px; }
+.wpphi-from-wrap select { min-width: 300px; max-width: 100%; }
+.wpphi-from { display: none; margin-top: 6px; color: #1d2327; }
+.wpphi-from .dashicons { color: #2271b1; font-size: 16px; width: 16px; height: 16px; vertical-align: text-bottom; }
+.wpphi-hrow.is-mapped .wpphi-from { display: block; }
+.wpphi-hrow.is-mapped .wpphi-typed { display: none; }

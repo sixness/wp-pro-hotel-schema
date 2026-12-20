@@ -5,6 +5,12 @@ Settings: WP admin > Hotel Info. Widget: Elementor panel > WP Pro > Policy Facts
 --------------------------------------------------------------------------------
 Hotel Info > Hotel
 --------------------------------------------------------------------------------
+Where the facts come from: Typed here | an ACF options page (e.g. Site Info.) | a site-info post.
+- With a source, each field below has a choice: "— Type it here —" or one of the source's fields
+  (then shown with a link icon and its current value). Detect fields links them from the field names.
+- Social & review profiles: pick several fields.
+- Address (one text): shown as is; used as the schema street address when the parts are empty.
+- Booking link: Hotel schema ReserveAction; [wpp_hotel field="booking_url"].
 - Type: Hotel | Resort | Lodging business | Bed and breakfast | Hostel | Motel | Campground (schema @type)
 - Hotel name (empty = site title), short description
 - Address: street, city / district, province / region, postal code, country code (TH), latitude, longitude,
