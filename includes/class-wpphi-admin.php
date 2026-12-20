@@ -42,6 +42,15 @@ class WPPHI_Admin {
 			$svgs[ $k ] = WPPHI_Render::icon_svg( $k );
 		}
 		wp_add_inline_script( 'wpphi-admin', 'window.wpphiIcons = ' . wp_json_encode( $svgs ) . ';', 'before' );
+		$src = array();
+		foreach ( array_keys( WPPHI_Content::post_types() ) as $pt ) {
+			$src[ $pt ] = array(
+				'sources' => WPPHI_Content::sources( $pt ),
+				'rooms'   => WPPHI_Content::guess( $pt, 'rooms' ),
+				'offers'  => WPPHI_Content::guess( $pt, 'offers' ),
+			);
+		}
+		wp_add_inline_script( 'wpphi-admin', 'window.wpphiSources = ' . wp_json_encode( $src ) . ';', 'before' );
 	}
 
 	/* ---------------------------------------------------------------------
@@ -172,6 +181,89 @@ class WPPHI_Admin {
 		<?php
 	}
 
+	/** One Rooms / Offers mapping box. */
+	private static function content_box( $kind, $title, $fields ) {
+		$s    = WPPHI_Settings::get();
+		$c    = $s[ $kind ];
+		$pt   = $c['post_type'];
+		$base = 'wpphi[' . $kind . ']';
+		?>
+		<div class="wpphi-box" data-kind="<?php echo esc_attr( $kind ); ?>">
+			<h3><?php echo esc_html( $title ); ?></h3>
+			<table class="form-table" role="presentation">
+				<tr><th scope="row"><label for="wpphi-<?php echo esc_attr( $kind ); ?>-pt"><?php esc_html_e( 'Post type', 'wp-pro-hotel-info' ); ?></label></th><td>
+					<select id="wpphi-<?php echo esc_attr( $kind ); ?>-pt" name="<?php echo esc_attr( $base ); ?>[post_type]" class="wpphi-pt">
+						<option value=""><?php esc_html_e( '— Off —', 'wp-pro-hotel-info' ); ?></option>
+						<?php foreach ( WPPHI_Content::post_types() as $k => $l ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $pt, $k ); ?>><?php echo esc_html( $l ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<button type="button" class="button wpphi-detect"><?php esc_html_e( 'Detect fields', 'wp-pro-hotel-info' ); ?></button>
+					<p class="description"><?php esc_html_e( 'Detect fields fills the empty choices below from the field names. Check them, then save.', 'wp-pro-hotel-info' ); ?></p>
+				</td></tr>
+				<?php foreach ( $fields as $f => $label ) : ?>
+					<tr class="wpphi-map-row"><th scope="row"><?php echo esc_html( $label ); ?></th><td>
+						<select name="<?php echo esc_attr( $base ); ?>[map][<?php echo esc_attr( $f ); ?>]" class="wpphi-src" data-field="<?php echo esc_attr( $f ); ?>" data-value="<?php echo esc_attr( isset( $c['map'][ $f ] ) ? $c['map'][ $f ] : '' ); ?>">
+							<option value="">—</option>
+							<?php foreach ( WPPHI_Content::sources( $pt ) as $group => $opts ) : ?>
+								<optgroup label="<?php echo esc_attr( $group ); ?>">
+									<?php foreach ( $opts as $v => $l ) : ?>
+										<option value="<?php echo esc_attr( $v ); ?>" <?php selected( isset( $c['map'][ $f ] ) ? $c['map'][ $f ] : '', $v ); ?>><?php echo esc_html( $l ); ?></option>
+									<?php endforeach; ?>
+								</optgroup>
+							<?php endforeach; ?>
+						</select>
+					</td></tr>
+				<?php endforeach; ?>
+				<?php if ( 'rooms' === $kind ) : ?>
+					<tr><th scope="row"><?php esc_html_e( 'Room size unit', 'wp-pro-hotel-info' ); ?></th><td>
+						<select name="<?php echo esc_attr( $base ); ?>[size_unit]">
+							<option value="sqm" <?php selected( $c['size_unit'], 'sqm' ); ?>>m² (sq.m.)</option>
+							<option value="sqft" <?php selected( $c['size_unit'], 'sqft' ); ?>>ft² (sq.ft.)</option>
+						</select>
+					</td></tr>
+					<tr><th scope="row"><?php esc_html_e( 'Schema type', 'wp-pro-hotel-info' ); ?></th><td>
+						<select name="<?php echo esc_attr( $base ); ?>[type]">
+							<?php foreach ( array( 'HotelRoom', 'Suite', 'Accommodation' ) as $t ) : ?>
+								<option value="<?php echo esc_attr( $t ); ?>" <?php selected( $c['type'], $t ); ?>><?php echo esc_html( $t ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td></tr>
+				<?php else : ?>
+					<tr><th scope="row"><label for="wpphi-offer-cur"><?php esc_html_e( 'Default currency', 'wp-pro-hotel-info' ); ?></label></th><td>
+						<input type="text" id="wpphi-offer-cur" name="<?php echo esc_attr( $base ); ?>[currency]" value="<?php echo esc_attr( $c['currency'] ); ?>" class="small-text" maxlength="3">
+						<p class="description"><?php esc_html_e( 'Used when the offer has no currency of its own.', 'wp-pro-hotel-info' ); ?></p>
+					</td></tr>
+					<tr><th scope="row"><?php esc_html_e( 'Expired offers', 'wp-pro-hotel-info' ); ?></th><td>
+						<input type="hidden" name="<?php echo esc_attr( $base ); ?>[hide_expired_present]" value="1">
+						<label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[hide_expired]" value="1" <?php checked( ! empty( $c['hide_expired'] ) ); ?>> <?php esc_html_e( 'No Offer schema once the booking period (or WP Pro Post Expiry date) has passed, and leave it out of the list', 'wp-pro-hotel-info' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Dates are read from the period fields, e.g. "16 April – 31 October 2027", "Now to 19 Dec 2026" or a date picker. Text without a date (e.g. "At least 14 days before arrival") is ignored.', 'wp-pro-hotel-info' ); ?></p>
+					</td></tr>
+				<?php endif; ?>
+				<tr><th scope="row"><?php esc_html_e( 'List page', 'wp-pro-hotel-info' ); ?></th><td>
+					<?php
+					wp_dropdown_pages(
+						array(
+							'name'              => esc_attr( $base ) . '[list_page]',
+							'selected'          => (int) $c['list_page'],
+							'show_option_none'  => __( '— None (archive only) —', 'wp-pro-hotel-info' ),
+							'option_none_value' => 0,
+						)
+					);
+					?>
+					<p class="description"><?php esc_html_e( 'The page that lists them (e.g. Stay / Offers). It gets an ItemList; translations of the page too.', 'wp-pro-hotel-info' ); ?></p>
+				</td></tr>
+			</table>
+			<?php $prev = WPPHI_Content::preview( $kind ); ?>
+			<?php if ( $prev ) : ?>
+				<details class="wpphi-prev"><summary><?php esc_html_e( 'Preview (first published item, saved settings)', 'wp-pro-hotel-info' ); ?></summary>
+					<pre class="wpphi-preview"><?php echo esc_html( wp_json_encode( $prev, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ); ?></pre>
+				</details>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
 	public static function page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -181,6 +273,7 @@ class WPPHI_Admin {
 		$tabs = array(
 			'hotel'    => __( 'Hotel', 'wp-pro-hotel-info' ),
 			'policies' => __( 'Policy Facts', 'wp-pro-hotel-info' ),
+			'content'  => __( 'Rooms & Offers', 'wp-pro-hotel-info' ),
 			'schema'   => __( 'Schema', 'wp-pro-hotel-info' ),
 			'tools'    => __( 'Usage & tools', 'wp-pro-hotel-info' ),
 		);
@@ -320,6 +413,14 @@ class WPPHI_Admin {
 							<p class="description"><?php esc_html_e( 'How {checkin_time} / {checkout_time} are written. Empty = the site setting. E.g. H:i → 14:00, g:i A → 2:00 PM, g A → 2 PM.', 'wp-pro-hotel-info' ); ?></p>
 						</td></tr>
 					</table>
+				</section>
+
+				<?php /* ---------------- Rooms & Offers ---------------- */ ?>
+				<section class="wpphi-panel" data-panel="content"<?php echo 'content' === $tab ? '' : ' hidden'; ?>>
+					<h2><?php esc_html_e( 'Rooms & Offers schema', 'wp-pro-hotel-info' ); ?></h2>
+					<p class="wpphi-intro"><?php esc_html_e( 'Point each item to the field the site already uses. Room pages get HotelRoom, offer pages get Offer, and the list pages get an ItemList — all linked to the hotel. With Rank Math or Yoast they replace the nodes with the same @id (e.g. Rank Math schema templates), so there is one room and one offer per page.', 'wp-pro-hotel-info' ); ?></p>
+					<?php self::content_box( 'rooms', __( 'Rooms', 'wp-pro-hotel-info' ), WPPHI_Content::room_fields() ); ?>
+					<?php self::content_box( 'offers', __( 'Offers', 'wp-pro-hotel-info' ), WPPHI_Content::offer_fields() ); ?>
 				</section>
 
 				<?php /* ---------------- Schema ---------------- */ ?>

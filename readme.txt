@@ -25,6 +25,21 @@ Each row: on/off, icon, short label (Pets), question (Are pets allowed?), answer
 - The code under each row ([wpp_policy id="..."]) is the policy's id for shortcodes and the widget.
 
 --------------------------------------------------------------------------------
+Hotel Info > Rooms & Offers
+--------------------------------------------------------------------------------
+For Rooms and for Offers:
+- Post type (— Off — = no schema), Detect fields (fills empty choices from the field names)
+- Each item points to a field: Post (title, excerpt, content, featured image), a taxonomy, or a custom
+  field (ACF or post meta).
+Rooms: room name, description, photos, max guests, room size, bed type, view, amenities, price from;
+       room size unit (m² / ft²), schema type (HotelRoom / Suite / Accommodation), list page
+Offers: offer name, description, image, price, currency, price unit, tax included, inclusions, category,
+        booking period, stay period, rooms in this offer; default currency; expired offers (hide); list page
+- Booking period → validFrom / validThrough; stay period → availabilityStarts / availabilityEnds.
+  WP Pro Post Expiry's date, when set, is the end of the booking period.
+- Preview shows the schema of the first published room / offer.
+
+--------------------------------------------------------------------------------
 Hotel Info > Schema
 --------------------------------------------------------------------------------
 - Hotel schema: Automatic (merge into Rank Math / Yoast Organization node when present, otherwise own

@@ -38,6 +38,20 @@ Group **Hotel Info**: *Hotel Info* (any text field or policy answer) and *Hotel 
 - **FAQPage** only on pages that show Policy Facts, with only the policies shown there; several blocks on one page become one FAQPage. Nothing is added in the Elementor editor.
 - Filters: `wpphi_hotel_schema`, `wpphi_faq_schema`.
 
+## Part 2 — Rooms & Offers schema
+
+**Hotel Info → Rooms & Offers**: choose the post type of the rooms and of the offers, then point each item to the field the site already uses (ACF field, taxonomy, post meta, title, excerpt, featured image). **Detect fields** fills the choices from the field names; check and save. A preview shows the schema of the first item.
+
+| Page | Schema |
+|---|---|
+| Room | `HotelRoom` — description, photos, occupancy (max guests), floorSize, bed, amenityFeature (view + amenities), optional price from; `containedInPlace` → the hotel |
+| Offer | `Offer` — description, image, category, price / priceCurrency / priceSpecification (unit, tax included), itemOffered (rooms + inclusions), validFrom / validThrough (booking period or WP Pro Post Expiry), availabilityStarts / availabilityEnds (stay period); `seller` → the hotel |
+| Room / offer list page | `ItemList` of the published rooms / current offers |
+
+- Text is read the way hotels write it: "2 Adults + 1 Child, 3 Adults" → 3 guests, "64 sq.m." → 64, "16 April – 31 October 2027", "1 – 20 Apr 2026", "Now to 19 Dec 2026", "31/10/2027", ACF date pickers. Text with no date is ignored.
+- Expired offers get no Offer schema and leave the list (setting).
+- With Rank Math / Yoast the nodes replace the ones with the same `@id` (`<url>#hotelroom`, `<url>#offer`), so Rank Math PRO schema templates and this plugin never give two different rooms or offers for one page.
+
 ### Translations
 `wpml-config.xml` registers the name, description, address, labels, questions and answers as admin texts, so WPML / Polylang String Translation gives each language its own sentences and its own FAQPage.
 

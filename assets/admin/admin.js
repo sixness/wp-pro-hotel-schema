@@ -62,6 +62,40 @@
 		}
 	});
 
+	// Rooms & Offers: field choices follow the post type; "Detect fields" fills empty choices.
+	var sources = window.wpphiSources || {};
+	function fill($select, groups, value) {
+		$select.empty().append($('<option value="">').text('—'));
+		$.each(groups || {}, function (label, opts) {
+			var $g = $('<optgroup>').attr('label', label);
+			$.each(opts, function (v, l) { $g.append($('<option>').val(v).text(l)); });
+			$select.append($g);
+		});
+		$select.val(value && $select.find('option[value="' + value + '"]').length ? value : '');
+	}
+	$wrap.on('change', '.wpphi-pt', function () {
+		var $box = $(this).closest('.wpphi-box');
+		var data = sources[$(this).val()] || {};
+		$box.find('.wpphi-src').each(function () { fill($(this), data.sources, $(this).val()); });
+		$box.find('.wpphi-prev').hide();
+	});
+	$wrap.on('click', '.wpphi-detect', function () {
+		var $box = $(this).closest('.wpphi-box');
+		var kind = $box.data('kind');
+		var data = sources[$box.find('.wpphi-pt').val()];
+		if (!data) { window.alert('Choose the post type first.'); return; }
+		var n = 0;
+		$box.find('.wpphi-src').each(function () {
+			var guess = (data[kind] || {})[$(this).data('field')];
+			if (!$(this).val() && guess && $(this).find('option[value="' + guess + '"]').length) {
+				$(this).val(guess).addClass('wpphi-guessed');
+				n++;
+			}
+		});
+		$(this).after($('<span class="wpphi-detected">').text(' ' + n + ' filled — check, then save.'));
+		setTimeout(function () { $box.find('.wpphi-detected').fadeOut(400, function () { $(this).remove(); }); }, 4000);
+	});
+
 	// Media picker for image URLs.
 	$wrap.on('click', '.wpphi-media', function (e) {
 		e.preventDefault();

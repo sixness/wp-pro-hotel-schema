@@ -44,3 +44,12 @@
 	.wpphi-policy__icon { width: 60px; }
 	.wpphi-policy__icon select { width: 60px; }
 }
+
+.wpphi-box { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 4px 20px 16px; margin: 16px 0 24px; max-width: 980px; }
+.wpphi-box h3 { margin: 16px 0 0; }
+.wpphi-box .form-table th { width: 220px; padding: 10px 10px 10px 0; }
+.wpphi-box .form-table td { padding: 8px 10px; }
+.wpphi-box .wpphi-src { min-width: 340px; max-width: 100%; }
+.wpphi-box .wpphi-guessed { outline: 2px solid #72aee6; }
+.wpphi-detected { color: #2271b1; }
+.wpphi-prev summary { cursor: pointer; color: #2271b1; margin-top: 8px; }

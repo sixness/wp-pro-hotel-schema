@@ -10,6 +10,10 @@
  * - standalone: always print its own <script>.
  * - off:        no Hotel schema.
  *
+ * Rooms & Offers (class-wpphi-content.php): HotelRoom on room pages, Offer on offer pages and ItemList
+ * on the room / offer list pages, built from the site's own fields and linked to the hotel by @id. With
+ * an SEO plugin they replace its nodes that have the same @id (e.g. Rank Math schema templates).
+ *
  * FAQPage is printed in the footer, only on pages that actually show Policy Facts (widget or shortcode
  * with schema on), only with the answers shown there — schema always matches what visitors see.
  */
@@ -30,26 +34,66 @@ class WPPHI_Schema {
 		add_action( 'wp_footer', array( __CLASS__, 'print_faq' ), 99 );
 	}
 
+	/** @var array Room / offer / list nodes for this request, and @ids to drop from an SEO plugin's graph. */
+	private static $extra = array( 'add' => array(), 'remove' => array() );
+
+	private static $hotel_on = false;
+
 	public static function hook() {
 		if ( is_admin() || is_feed() || is_404() ) {
 			return;
 		}
-		$mode = WPPHI_Settings::schema_opt( 'hotel' );
-		if ( 'off' === $mode || ! self::hotel_here() ) {
+		$mode           = WPPHI_Settings::schema_opt( 'hotel' );
+		self::$hotel_on = 'off' !== $mode && self::hotel_here();
+		self::$extra    = WPPHI_Content::for_request();
+		if ( ! self::$hotel_on && ! self::$extra['add'] && ! self::$extra['remove'] ) {
 			return;
 		}
-		if ( 'auto' === $mode && defined( 'RANK_MATH_VERSION' ) ) {
+		if ( 'standalone' !== $mode && defined( 'RANK_MATH_VERSION' ) ) {
 			add_filter( 'rank_math/json_ld', array( __CLASS__, 'merge_rank_math' ), 99, 2 );
-			// If Rank Math prints no graph on this page, fall back to our own script.
-			add_action( 'wp_head', array( __CLASS__, 'print_hotel_fallback' ), 999 );
+			// If Rank Math prints no graph on this page, fall back to our own scripts.
+			add_action( 'wp_head', array( __CLASS__, 'print_fallback' ), 999 );
 			return;
 		}
-		if ( 'auto' === $mode && defined( 'WPSEO_VERSION' ) ) {
+		if ( 'standalone' !== $mode && defined( 'WPSEO_VERSION' ) ) {
 			add_filter( 'wpseo_schema_graph', array( __CLASS__, 'merge_yoast' ), 99, 2 );
-			add_action( 'wp_head', array( __CLASS__, 'print_hotel_fallback' ), 999 );
+			add_action( 'wp_head', array( __CLASS__, 'print_fallback' ), 999 );
 			return;
 		}
-		add_action( 'wp_head', array( __CLASS__, 'print_hotel' ), 20 );
+		add_action( 'wp_head', array( __CLASS__, 'print_all' ), 20 );
+	}
+
+	/** The hotel's @id that rooms and offers point to. */
+	public static function hotel_id() {
+		$mode = WPPHI_Settings::schema_opt( 'hotel' );
+		if ( 'standalone' !== $mode && ( defined( 'RANK_MATH_VERSION' ) || defined( 'WPSEO_VERSION' ) ) ) {
+			return trailingslashit( home_url() ) . '#organization';
+		}
+		return trailingslashit( home_url() ) . '#hotel';
+	}
+
+	private static function strip( array $node ) {
+		unset( $node['_own'] );
+		return $node;
+	}
+
+	public static function print_all() {
+		if ( self::$hotel_done ) {
+			return;
+		}
+		if ( self::$hotel_on ) {
+			self::print_script( array( '@context' => 'https://schema.org' ) + self::hotel_node(), 'wpphi-hotel' );
+		}
+		foreach ( self::$extra['add'] as $node ) {
+			self::print_script( array( '@context' => 'https://schema.org' ) + self::strip( $node ), 'wpphi-' . strtolower( $node['@type'] ) );
+		}
+		self::$hotel_done = true;
+	}
+
+	public static function print_fallback() {
+		if ( ! self::$hotel_done ) {
+			self::print_all();
+		}
 	}
 
 	/** Whether the Hotel schema belongs on this request. */
@@ -174,20 +218,6 @@ class WPPHI_Schema {
 		return apply_filters( 'wpphi_hotel_schema', $node );
 	}
 
-	public static function print_hotel() {
-		if ( self::$hotel_done ) {
-			return;
-		}
-		self::$hotel_done = true;
-		self::print_script( array( '@context' => 'https://schema.org' ) + self::hotel_node(), 'wpphi-hotel' );
-	}
-
-	public static function print_hotel_fallback() {
-		if ( ! self::$hotel_done ) {
-			self::print_hotel();
-		}
-	}
-
 	/* ---------------------------------------------------------------------
 	 * Merging into SEO plugins' graphs
 	 * ------------------------------------------------------------------ */
@@ -196,12 +226,58 @@ class WPPHI_Schema {
 		return untrailingslashit( str_replace( '/#', '#', (string) $a ) ) === untrailingslashit( str_replace( '/#', '#', (string) $b ) );
 	}
 
+	/** Merge the hotel, rooms / offers / lists into an SEO plugin's graph (by @id). */
+	public static function merge_into( array $graph ) {
+		if ( self::$hotel_on ) {
+			$graph = self::merge_hotel( $graph );
+		}
+		foreach ( self::$extra['remove'] as $id ) {
+			foreach ( $graph as $key => $node ) {
+				if ( is_array( $node ) && ! empty( $node['@id'] ) && self::same_id( $node['@id'], $id ) ) {
+					unset( $graph[ $key ] );
+				}
+			}
+		}
+		foreach ( self::$extra['add'] as $node ) {
+			$own  = isset( $node['_own'] ) ? (array) $node['_own'] : array();
+			$node = self::strip( $node );
+			$hit  = null;
+			foreach ( $graph as $key => $g ) {
+				if ( is_array( $g ) && ! empty( $g['@id'] ) && self::same_id( $g['@id'], $node['@id'] ) ) {
+					if ( null === $hit ) {
+						$hit = $key;
+					} else {
+						$graph[ $hit ] = self::merge_nodes( $graph[ $hit ], $g );
+						unset( $graph[ $key ] );
+					}
+				}
+			}
+			if ( null === $hit ) {
+				$graph[] = $node;
+				continue;
+			}
+			// Properties this plugin owns are replaced, not mixed with a template's old or empty values.
+			foreach ( $own as $k ) {
+				unset( $graph[ $hit ][ $k ] );
+			}
+			foreach ( array( 'price', 'validFrom', 'validThrough' ) as $k ) {
+				if ( isset( $graph[ $hit ][ $k ] ) && '' === $graph[ $hit ][ $k ] ) {
+					unset( $graph[ $hit ][ $k ] );
+				}
+			}
+			$graph[ $hit ] = self::merge_nodes( $graph[ $hit ], $node );
+			$graph[ $hit ]['@type'] = $node['@type']; // keep our type (HotelRoom / Offer / ItemList)
+		}
+		self::$hotel_done = true;
+		return $graph;
+	}
+
 	/**
 	 * Merge the hotel into a list of graph nodes. Nodes using the site's #organization @id (there can be
 	 * two, e.g. Rank Math's Organization plus a Local SEO / custom Hotel node) become one node carrying
 	 * every type; the hotel settings fill or replace their properties.
 	 */
-	public static function merge_into( array $graph ) {
+	private static function merge_hotel( array $graph ) {
 		$hotel  = self::hotel_node();
 		$org_id = trailingslashit( home_url() ) . '#organization';
 
@@ -214,23 +290,22 @@ class WPPHI_Schema {
 				$first = $key;
 				continue;
 			}
-			// Fold duplicates (same @id) into the first one.
 			$graph[ $first ] = self::merge_nodes( $graph[ $first ], $node );
 			unset( $graph[ $key ] );
 		}
 
 		if ( null === $first ) {
-			$graph[] = $hotel;
+			$hotel['@id'] = $org_id;
+			$graph[]      = $hotel;
 		} else {
 			unset( $hotel['@id'] );
 			$graph[ $first ] = self::merge_nodes( $graph[ $first ], $hotel );
 		}
-		self::$hotel_done = true;
 		return $graph;
 	}
 
 	/** $b wins for its non-empty properties; @type becomes the union. */
-	private static function merge_nodes( array $a, array $b ) {
+	public static function merge_nodes( array $a, array $b ) {
 		$types = array_values(
 			array_unique(
 				array_merge( (array) ( isset( $a['@type'] ) ? $a['@type'] : array() ), (array) ( isset( $b['@type'] ) ? $b['@type'] : array() ) )

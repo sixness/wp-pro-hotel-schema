@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       WP Pro Hotel Info
- * Description:       One place for a hotel's facts — name, address, phone, LINE and one-sentence policies (check-in / check-out, children, pets, fees, cancellation, parking …). Shows them with the Policy Facts widget for Elementor and shortcodes, and writes matching Hotel + FAQPage JSON-LD, so the website and AI search read the same answers.
- * Version:           1.0.0
+ * Description:       One place for a hotel's facts — name, address, phone, LINE and one-sentence policies — shown with the Policy Facts widget for Elementor and shortcodes, with matching Hotel + FAQPage JSON-LD, plus HotelRoom / Offer / ItemList schema built from the site's own room and offer fields, so the website and AI search read the same answers.
+ * Version:           1.1.0
  * Last Updated:      2026-12-20
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPPHI_VERSION', '1.0.0' );
+define( 'WPPHI_VERSION', '1.1.0' );
 define( 'WPPHI_GITHUB_REPO', 'sixness/wp-pro-hotel-info' );
 define( 'WPPHI_FILE', __FILE__ );
 define( 'WPPHI_URL', plugin_dir_url( __FILE__ ) );
@@ -25,6 +25,7 @@ define( 'WPPHI_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WPPHI_OPTION', 'wpphi_settings' );
 
 require_once WPPHI_PATH . 'includes/class-wpphi-settings.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-content.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-render.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-schema.php';
 require_once WPPHI_PATH . 'includes/shortcodes.php';

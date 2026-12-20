@@ -118,7 +118,7 @@ class WPPHI_Settings {
 			'display'  => array(
 				'time_format' => '',
 			),
-		);
+		) + WPPHI_Content::defaults();
 	}
 
 	/** All settings, merged with defaults. */
@@ -135,6 +135,11 @@ class WPPHI_Settings {
 		$out = array();
 		foreach ( array( 'hotel', 'schema', 'display' ) as $group ) {
 			$out[ $group ] = array_merge( $defaults[ $group ], isset( $saved[ $group ] ) && is_array( $saved[ $group ] ) ? $saved[ $group ] : array() );
+		}
+		foreach ( array( 'rooms', 'offers' ) as $kind ) {
+			$x            = isset( $saved[ $kind ] ) && is_array( $saved[ $kind ] ) ? $saved[ $kind ] : array();
+			$out[ $kind ] = array_merge( $defaults[ $kind ], $x );
+			$out[ $kind ]['map'] = array_merge( $defaults[ $kind ]['map'], isset( $x['map'] ) && is_array( $x['map'] ) ? $x['map'] : array() );
 		}
 		// Policies keep the saved order and the saved set (deleted ones stay deleted).
 		$out['policies'] = isset( $saved['policies'] ) && is_array( $saved['policies'] ) ? $saved['policies'] : $defaults['policies'];
@@ -489,6 +494,7 @@ class WPPHI_Settings {
 			$out['schema']['faq'] = empty( $sc['faq_present'] ) ? 'on' : 'off';
 		}
 		$out['display']['time_format'] = isset( $in['display']['time_format'] ) ? sanitize_text_field( wp_unslash( $in['display']['time_format'] ) ) : '';
+		$out                           = array_merge( $out, WPPHI_Content::sanitize( $in ) );
 
 		return $out;
 	}
