@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1 — 2026-12-20
+- Fix: with Rank Math, `petsAllowed: false` came out empty (`""`) in the hotel schema. Yes/no values merged into an SEO plugin's graph are now written as `"true"` / `"false"`.
+
 ## 1.3.0 — 2026-12-20
 - Renamed **WP Pro Hotel Schema** (was WP Pro Hotel Info): plugin folder `wp-pro-hotel-schema`, GitHub repo `sixness/wp-pro-hotel-schema`, settings page *Hotel Schema*. Settings are kept: they stay in the same option, so a site moving from WP Pro Hotel Info only deactivates and deletes the old plugin, then installs this one.
 

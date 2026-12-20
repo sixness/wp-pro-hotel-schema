@@ -283,7 +283,16 @@ class WPPHI_Schema {
 	 * every type; the hotel settings fill or replace their properties.
 	 */
 	private static function merge_hotel( array $graph ) {
-		$hotel  = self::hotel_node();
+		$hotel = self::hotel_node();
+		// SEO plugins print false as "" (Rank Math): give booleans as the text schema.org also accepts.
+		array_walk_recursive(
+			$hotel,
+			function ( &$v ) {
+				if ( is_bool( $v ) ) {
+					$v = $v ? 'true' : 'false';
+				}
+			}
+		);
 		$org_id = trailingslashit( home_url() ) . '#organization';
 
 		$first = null;
