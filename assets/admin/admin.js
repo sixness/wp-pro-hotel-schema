@@ -57,7 +57,7 @@
 	});
 
 	$wrap.on('click', '.wpphi-reset', function (e) {
-		if (!window.confirm('Reset every Hotel Info setting to the defaults? Download the settings first if you may need them.')) {
+		if (!window.confirm('Reset every Hotel Schema setting to the defaults? Download the settings first if you may need them.')) {
 			e.preventDefault();
 		}
 	});

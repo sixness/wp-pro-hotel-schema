@@ -6,7 +6,7 @@ Fill in the hotel's name, address, phone, LINE and one-sentence policies once. T
 
 ## Part 1 — Policy Facts
 
-### Settings (WP admin → Hotel Info)
+### Settings (WP admin → Hotel Schema)
 - **Hotel**: type (Hotel, Resort, Lodging business …), name, description, address, coordinates, map link, phone, email, **LINE ID**, website, social / review profiles, check-in and check-out times, pets (schema), star rating, number of rooms, price range, main photo, logo.
 - **Policy Facts**: check-in, check-out, children, pets, fees, cancellation, parking — plus any you add (breakfast, Wi-Fi, smoking, extra bed …). Each has a short label, a question and **one answer sentence**, an icon and an on/off switch; drag to reorder. An empty answer hides the policy everywhere. Answers can use `{checkin_time}`, `{checkout_time}`, `{hotel_name}`, `{phone}`, `{email}`, `{line_id}`, `{address}`.
 - **Schema**: Hotel schema Automatic / own script / off, on the home page or every page; FAQPage on/off; a live JSON-LD preview with links to the Rich Results Test.
@@ -39,11 +39,11 @@ Group **Hotel Info**: *Hotel Info* (any text field or policy answer) and *Hotel 
 - Filters: `wpphi_hotel_schema`, `wpphi_faq_schema`.
 
 ### Facts from the site's own Site Info
-If the site already keeps its address, phone and links in an **ACF options page** (e.g. *Site Info.*) or a site-info post, choose it under **Hotel → Where the facts come from** and click **Detect fields**. Each field then points to the source field (shown with a link icon and its current value), so editors keep updating the place they know and everything here follows. Fields the source doesn't have (name, coordinates, check-in times, stars …) stay typed in Hotel Info.
+If the site already keeps its address, phone and links in an **ACF options page** (e.g. *Site Info.*) or a site-info post, choose it under **Hotel → Where the facts come from** and click **Detect fields**. Each field then points to the source field (shown with a link icon and its current value), so editors keep updating the place they know and everything here follows. Fields the source doesn't have (name, coordinates, check-in times, stars …) stay typed in Hotel Schema.
 
 ## Part 2 — Rooms & Offers schema
 
-**Hotel Info → Rooms & Offers**: choose the post type of the rooms and of the offers, then point each item to the field the site already uses (ACF field, taxonomy, post meta, title, excerpt, featured image). **Detect fields** fills the choices from the field names; check and save. A preview shows the schema of the first item.
+**Hotel Schema → Rooms & Offers**: choose the post type of the rooms and of the offers, then point each item to the field the site already uses (ACF field, taxonomy, post meta, title, excerpt, featured image). **Detect fields** fills the choices from the field names; check and save. A preview shows the schema of the first item.
 
 | Page | Schema |
 |---|---|
@@ -62,7 +62,7 @@ If the site already keeps its address, phone and links in an **ACF options page*
 
 1. Download `wp-pro-hotel-info.zip` from the [latest release](https://github.com/sixness/wp-pro-hotel-info/releases/latest).
 2. WordPress admin → **Plugins → Add New → Upload Plugin** → choose the zip → **Install Now** → **Activate**.
-3. Fill in **Hotel Info** in the admin menu, then add the **Policy Facts** widget (WP Pro category) or a shortcode.
+3. Fill in **Hotel Schema** in the admin menu, then add the **Policy Facts** widget (WP Pro category) or a shortcode.
 
 Updates come from GitHub Releases: "Update now" appears on the Plugins page.
 

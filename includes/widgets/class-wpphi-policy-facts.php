@@ -10,7 +10,7 @@ use Elementor\Group_Control_Typography;
 use Elementor\Widget_Base;
 
 /**
- * Policy Facts: the hotel's policies (from Hotel Info settings) as an accordion, list, grid or table,
+ * Policy Facts: the hotel's policies (from the Hotel Schema settings) as an accordion, list, grid or table,
  * adding them to the page's FAQPage JSON-LD.
  */
 class WPPHI_Policy_Facts_Widget extends Widget_Base {
@@ -59,7 +59,7 @@ class WPPHI_Policy_Facts_Widget extends Widget_Base {
 				'raw'             => sprintf(
 					/* translators: %s: link to settings */
 					esc_html__( 'The text comes from %s, so it is the same everywhere on the site and in the schema.', 'wp-pro-hotel-info' ),
-					'<a href="' . esc_url( admin_url( 'admin.php?page=wp-pro-hotel-info&tab=policies' ) ) . '" target="_blank">' . esc_html__( 'Hotel Info → Policy Facts', 'wp-pro-hotel-info' ) . '</a>'
+					'<a href="' . esc_url( admin_url( 'admin.php?page=wp-pro-hotel-info&tab=policies' ) ) . '" target="_blank">' . esc_html__( 'Hotel Schema → Policy Facts', 'wp-pro-hotel-info' ) . '</a>'
 				),
 				'content_classes' => 'elementor-panel-alert elementor-panel-alert-info',
 			)
@@ -507,7 +507,7 @@ class WPPHI_Policy_Facts_Widget extends Widget_Base {
 
 		if ( '' === $html ) {
 			if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
-				echo '<div class="elementor-alert elementor-alert-info">' . esc_html__( 'No policy to show yet. Write the answers in Hotel Info → Policy Facts.', 'wp-pro-hotel-info' ) . '</div>';
+				echo '<div class="elementor-alert elementor-alert-info">' . esc_html__( 'No policy to show yet. Write the answers in Hotel Schema → Policy Facts.', 'wp-pro-hotel-info' ) . '</div>';
 			}
 			return;
 		}

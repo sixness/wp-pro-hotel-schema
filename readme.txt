@@ -1,9 +1,9 @@
 === WP Pro Hotel Info ===
 By WP Pro Design. Widget needs Elementor (free is enough); shortcodes and schema work without it.
-Settings: WP admin > Hotel Info. Widget: Elementor panel > WP Pro > Policy Facts.
+Settings: WP admin > Hotel Schema. Widget: Elementor panel > WP Pro > Policy Facts.
 
 --------------------------------------------------------------------------------
-Hotel Info > Hotel
+Hotel Schema > Hotel
 --------------------------------------------------------------------------------
 Where the facts come from: Typed here | an ACF options page (e.g. Site Info.) | a site-info post.
 - With a source, each field below has a choice: "— Type it here —" or one of the source's fields
@@ -21,7 +21,7 @@ Where the facts come from: Typed here | an ACF options page (e.g. Site Info.) | 
   star rating, number of rooms, price range, main photo, logo
 
 --------------------------------------------------------------------------------
-Hotel Info > Policy Facts
+Hotel Schema > Policy Facts
 --------------------------------------------------------------------------------
 Each row: on/off, icon, short label (Pets), question (Are pets allowed?), answer (one sentence).
 - Empty answer or switched off = hidden everywhere (widget, shortcodes, schema).
@@ -31,7 +31,7 @@ Each row: on/off, icon, short label (Pets), question (Are pets allowed?), answer
 - The code under each row ([wpp_policy id="..."]) is the policy's id for shortcodes and the widget.
 
 --------------------------------------------------------------------------------
-Hotel Info > Rooms & Offers
+Hotel Schema > Rooms & Offers
 --------------------------------------------------------------------------------
 For Rooms and for Offers:
 - Post type (— Off — = no schema), Detect fields (fills empty choices from the field names)
@@ -46,7 +46,7 @@ Offers: offer name, description, image, price, currency, price unit, tax include
 - Preview shows the schema of the first published room / offer.
 
 --------------------------------------------------------------------------------
-Hotel Info > Schema
+Hotel Schema > Schema
 --------------------------------------------------------------------------------
 - Hotel schema: Automatic (merge into Rank Math / Yoast Organization node when present, otherwise own
   script) | Always own script | Off

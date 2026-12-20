@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings page: Hotel Info (top-level menu).
+ * Settings page: Hotel Schema (top-level menu).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,8 +20,8 @@ class WPPHI_Admin {
 
 	public static function menu() {
 		add_menu_page(
-			__( 'Hotel Info', 'wp-pro-hotel-info' ),
-			__( 'Hotel Info', 'wp-pro-hotel-info' ),
+			__( 'Hotel Schema', 'wp-pro-hotel-info' ),
+			__( 'Hotel Schema', 'wp-pro-hotel-info' ),
 			'manage_options',
 			self::SLUG,
 			array( __CLASS__, 'page' ),
@@ -318,13 +318,13 @@ class WPPHI_Admin {
 		$msgs = array(
 			'saved'         => array( 'success', __( 'Settings saved.', 'wp-pro-hotel-info' ) ),
 			'imported'      => array( 'success', __( 'Settings imported.', 'wp-pro-hotel-info' ) ),
-			'import_failed' => array( 'error', __( 'That is not a Hotel Info settings file.', 'wp-pro-hotel-info' ) ),
+			'import_failed' => array( 'error', __( 'That is not a Hotel Schema settings file.', 'wp-pro-hotel-info' ) ),
 			'reset'         => array( 'warning', __( 'Settings reset to defaults.', 'wp-pro-hotel-info' ) ),
 		);
 		$msg  = isset( $_GET['wpphi_msg'] ) ? sanitize_key( $_GET['wpphi_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		?>
 		<div class="wrap wpphi-admin">
-			<h1><?php esc_html_e( 'Hotel Info', 'wp-pro-hotel-info' ); ?> <span class="wpphi-ver">v<?php echo esc_html( WPPHI_VERSION ); ?></span></h1>
+			<h1><?php esc_html_e( 'Hotel Schema', 'wp-pro-hotel-info' ); ?> <span class="wpphi-ver">v<?php echo esc_html( WPPHI_VERSION ); ?></span></h1>
 			<p class="wpphi-intro"><?php esc_html_e( 'Fill in the hotel facts once. The Policy Facts widget, the shortcodes, Elementor dynamic tags and the Hotel + FAQPage schema all read from here, so the website and AI search always give the same answer.', 'wp-pro-hotel-info' ); ?></p>
 			<?php if ( isset( $msgs[ $msg ] ) ) : ?>
 				<div class="notice notice-<?php echo esc_attr( $msgs[ $msg ][0] ); ?> is-dismissible"><p><?php echo esc_html( $msgs[ $msg ][1] ); ?></p></div>
@@ -347,7 +347,7 @@ class WPPHI_Admin {
 						<h3><?php esc_html_e( 'Where the facts come from', 'wp-pro-hotel-info' ); ?></h3>
 						<p>
 							<select name="wpphi[hotel_src][source]" class="wpphi-hsource">
-								<option value=""><?php esc_html_e( 'Typed here in Hotel Info', 'wp-pro-hotel-info' ); ?></option>
+								<option value=""><?php esc_html_e( 'Typed here', 'wp-pro-hotel-info' ); ?></option>
 								<?php foreach ( WPPHI_Source::choices() as $k => $l ) : ?>
 									<option value="<?php echo esc_attr( $k ); ?>" <?php selected( WPPHI_Source::source(), $k ); ?>><?php echo esc_html( $l ); ?></option>
 								<?php endforeach; ?>

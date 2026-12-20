@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2 — 2026-12-20
+- The settings page is now called **Hotel Schema** in the WordPress dashboard menu (same address and settings as before).
+
 ## 1.2.1 — 2026-12-20
 - Rooms, offers and lists are printed in their own JSON-LD script with the same `@id` as the SEO plugin's node, which keeps only what this plugin doesn't write (e.g. `mainEntityOfPage`). Rank Math turned their numbers and `true` into text ("3", "1") when they were inside its graph.
 
