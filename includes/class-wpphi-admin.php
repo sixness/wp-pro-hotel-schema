@@ -1,0 +1,408 @@
+<?php
+/**
+ * Settings page: Hotel Info (top-level menu).
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class WPPHI_Admin {
+
+	const SLUG = 'wp-pro-hotel-info';
+
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_post_wpphi_save', array( __CLASS__, 'save' ) );
+		add_action( 'admin_post_wpphi_export', array( __CLASS__, 'export' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+	}
+
+	public static function menu() {
+		add_menu_page(
+			__( 'Hotel Info', 'wp-pro-hotel-info' ),
+			__( 'Hotel Info', 'wp-pro-hotel-info' ),
+			'manage_options',
+			self::SLUG,
+			array( __CLASS__, 'page' ),
+			'dashicons-building',
+			58
+		);
+	}
+
+	public static function assets( $hook ) {
+		if ( 'toplevel_page_' . self::SLUG !== $hook ) {
+			return;
+		}
+		wp_enqueue_media();
+		wp_enqueue_style( 'wpphi-admin', WPPHI_URL . 'assets/admin/admin.css', array(), WPPHI_VERSION );
+		wp_enqueue_script( 'wpphi-admin', WPPHI_URL . 'assets/admin/admin.js', array( 'jquery', 'jquery-ui-sortable' ), WPPHI_VERSION, true );
+		$svgs = array();
+		foreach ( array_keys( WPPHI_Render::icons() ) as $k ) {
+			$svgs[ $k ] = WPPHI_Render::icon_svg( $k );
+		}
+		wp_add_inline_script( 'wpphi-admin', 'window.wpphiIcons = ' . wp_json_encode( $svgs ) . ';', 'before' );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Save / import / export
+	 * ------------------------------------------------------------------ */
+
+	public static function save() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'wp-pro-hotel-info' ) );
+		}
+		check_admin_referer( 'wpphi_save' );
+		$tab = isset( $_POST['wpphi_tab'] ) ? sanitize_key( $_POST['wpphi_tab'] ) : 'hotel';
+
+		if ( ! empty( $_POST['wpphi_reset'] ) ) {
+			delete_option( WPPHI_OPTION );
+			WPPHI_Settings::flush();
+			$msg = 'reset';
+		} elseif ( ! empty( $_POST['wpphi_do_import'] ) ) {
+			$json = json_decode( wp_unslash( (string) $_POST['wpphi_import'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			if ( is_array( $json ) && isset( $json['settings'] ) ) {
+				$json = $json['settings'];
+			}
+			if ( is_array( $json ) && ( isset( $json['hotel'] ) || isset( $json['policies'] ) ) ) {
+				// sanitize() unslashes, so slash the decoded values first.
+				WPPHI_Settings::save( WPPHI_Settings::sanitize( wp_slash( $json ) ) );
+				$msg = 'imported';
+			} else {
+				$msg = 'import_failed';
+			}
+		} else {
+			$in = isset( $_POST['wpphi'] ) && is_array( $_POST['wpphi'] ) ? $_POST['wpphi'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			if ( ! isset( $in['policies'] ) ) {
+				$in['policies'] = array();
+			}
+			WPPHI_Settings::save( WPPHI_Settings::sanitize( $in ) );
+			$msg = 'saved';
+		}
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SLUG, 'tab' => $tab, 'wpphi_msg' => $msg ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	public static function export() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'wp-pro-hotel-info' ) );
+		}
+		check_admin_referer( 'wpphi_export' );
+		$host = wp_parse_url( home_url(), PHP_URL_HOST );
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="hotel-info-' . sanitize_file_name( $host ) . '.json"' );
+		echo wp_json_encode(
+			array(
+				'plugin'   => 'wp-pro-hotel-info',
+				'version'  => WPPHI_VERSION,
+				'site'     => home_url(),
+				'settings' => WPPHI_Settings::get(),
+			),
+			JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+		);
+		exit;
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Page
+	 * ------------------------------------------------------------------ */
+
+	private static function text( $key, $label, $args = array() ) {
+		$args = wp_parse_args(
+			$args,
+			array(
+				'type'  => 'text',
+				'desc'  => '',
+				'class' => 'regular-text',
+				'ph'    => '',
+				'rows'  => 0,
+				'media' => false,
+			)
+		);
+		$val  = WPPHI_Settings::hotel( $key );
+		$name = 'wpphi[hotel][' . $key . ']';
+		$id   = 'wpphi-hotel-' . $key;
+		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td>';
+		if ( $args['rows'] ) {
+			echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="' . (int) $args['rows'] . '" class="large-text" placeholder="' . esc_attr( $args['ph'] ) . '">' . esc_textarea( $val ) . '</textarea>';
+		} else {
+			echo '<input type="' . esc_attr( $args['type'] ) . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $val ) . '" class="' . esc_attr( $args['class'] ) . '" placeholder="' . esc_attr( $args['ph'] ) . '">';
+			if ( $args['media'] ) {
+				echo ' <button type="button" class="button wpphi-media" data-target="' . esc_attr( $id ) . '">' . esc_html__( 'Choose image', 'wp-pro-hotel-info' ) . '</button>';
+			}
+		}
+		if ( $args['desc'] ) {
+			echo '<p class="description">' . wp_kses_post( $args['desc'] ) . '</p>';
+		}
+		echo '</td></tr>';
+	}
+
+	private static function policy_row( $id, $p, $template = false ) {
+		$n     = $template ? '__i__' : esc_attr( $id );
+		$name  = 'wpphi[policies][' . $n . ']';
+		$icons = WPPHI_Render::icon_labels();
+		?>
+		<tr class="wpphi-policy<?php echo empty( $p['enabled'] ) ? ' is-off' : ''; ?>">
+			<td class="wpphi-policy__handle" title="<?php esc_attr_e( 'Drag to reorder', 'wp-pro-hotel-info' ); ?>"><span class="dashicons dashicons-menu"></span></td>
+			<td class="wpphi-policy__on">
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[id]" value="<?php echo esc_attr( $template ? '' : $id ); ?>">
+				<label class="wpphi-switch"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[enabled]" value="1" <?php checked( ! empty( $p['enabled'] ) ); ?>><span></span></label>
+			</td>
+			<td class="wpphi-policy__icon">
+				<span class="wpphi-icon-preview"><?php echo WPPHI_Render::icon_svg( $p['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+				<select name="<?php echo esc_attr( $name ); ?>[icon]" class="wpphi-icon-select">
+					<?php foreach ( $icons as $k => $l ) : ?>
+						<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $p['icon'], $k ); ?>><?php echo esc_html( $l ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</td>
+			<td class="wpphi-policy__text">
+				<div class="wpphi-policy__line">
+					<input type="text" name="<?php echo esc_attr( $name ); ?>[label]" value="<?php echo esc_attr( $p['label'] ); ?>" placeholder="<?php esc_attr_e( 'Short label, e.g. Pets', 'wp-pro-hotel-info' ); ?>" class="wpphi-policy__label">
+					<input type="text" name="<?php echo esc_attr( $name ); ?>[question]" value="<?php echo esc_attr( $p['question'] ); ?>" placeholder="<?php esc_attr_e( 'Question, e.g. Are pets allowed?', 'wp-pro-hotel-info' ); ?>" class="wpphi-policy__question">
+				</div>
+				<textarea name="<?php echo esc_attr( $name ); ?>[answer]" rows="2" placeholder="<?php esc_attr_e( 'One clear sentence. Leave empty to hide this policy everywhere.', 'wp-pro-hotel-info' ); ?>"><?php echo esc_textarea( $p['answer'] ); ?></textarea>
+				<?php if ( ! $template ) : ?>
+					<code class="wpphi-policy__id">[wpp_policy id="<?php echo esc_html( $id ); ?>"]</code>
+				<?php endif; ?>
+			</td>
+			<td class="wpphi-policy__del"><button type="button" class="button-link wpphi-del" title="<?php esc_attr_e( 'Remove', 'wp-pro-hotel-info' ); ?>"><span class="dashicons dashicons-trash"></span></button></td>
+		</tr>
+		<?php
+	}
+
+	public static function page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$s    = WPPHI_Settings::get();
+		$tab  = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'hotel'; // phpcs:ignore WordPress.Security.NonceVerification
+		$tabs = array(
+			'hotel'    => __( 'Hotel', 'wp-pro-hotel-info' ),
+			'policies' => __( 'Policy Facts', 'wp-pro-hotel-info' ),
+			'schema'   => __( 'Schema', 'wp-pro-hotel-info' ),
+			'tools'    => __( 'Usage & tools', 'wp-pro-hotel-info' ),
+		);
+		if ( ! isset( $tabs[ $tab ] ) ) {
+			$tab = 'hotel';
+		}
+		$msgs = array(
+			'saved'         => array( 'success', __( 'Settings saved.', 'wp-pro-hotel-info' ) ),
+			'imported'      => array( 'success', __( 'Settings imported.', 'wp-pro-hotel-info' ) ),
+			'import_failed' => array( 'error', __( 'That is not a Hotel Info settings file.', 'wp-pro-hotel-info' ) ),
+			'reset'         => array( 'warning', __( 'Settings reset to defaults.', 'wp-pro-hotel-info' ) ),
+		);
+		$msg  = isset( $_GET['wpphi_msg'] ) ? sanitize_key( $_GET['wpphi_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		?>
+		<div class="wrap wpphi-admin">
+			<h1><?php esc_html_e( 'Hotel Info', 'wp-pro-hotel-info' ); ?> <span class="wpphi-ver">v<?php echo esc_html( WPPHI_VERSION ); ?></span></h1>
+			<p class="wpphi-intro"><?php esc_html_e( 'Fill in the hotel facts once. The Policy Facts widget, the shortcodes, Elementor dynamic tags and the Hotel + FAQPage schema all read from here, so the website and AI search always give the same answer.', 'wp-pro-hotel-info' ); ?></p>
+			<?php if ( isset( $msgs[ $msg ] ) ) : ?>
+				<div class="notice notice-<?php echo esc_attr( $msgs[ $msg ][0] ); ?> is-dismissible"><p><?php echo esc_html( $msgs[ $msg ][1] ); ?></p></div>
+			<?php endif; ?>
+
+			<nav class="nav-tab-wrapper wpphi-tabs">
+				<?php foreach ( $tabs as $k => $label ) : ?>
+					<a href="<?php echo esc_url( add_query_arg( array( 'page' => self::SLUG, 'tab' => $k ), admin_url( 'admin.php' ) ) ); ?>" class="nav-tab<?php echo $k === $tab ? ' nav-tab-active' : ''; ?>" data-tab="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wpphi-form">
+				<input type="hidden" name="action" value="wpphi_save">
+				<input type="hidden" name="wpphi_tab" value="<?php echo esc_attr( $tab ); ?>" class="wpphi-current-tab">
+				<?php wp_nonce_field( 'wpphi_save' ); ?>
+
+				<?php /* ---------------- Hotel ---------------- */ ?>
+				<section class="wpphi-panel" data-panel="hotel"<?php echo 'hotel' === $tab ? '' : ' hidden'; ?>>
+					<h2><?php esc_html_e( 'Hotel', 'wp-pro-hotel-info' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<tr><th scope="row"><label for="wpphi-hotel-type"><?php esc_html_e( 'Type', 'wp-pro-hotel-info' ); ?></label></th><td>
+							<select id="wpphi-hotel-type" name="wpphi[hotel][type]">
+								<?php foreach ( WPPHI_Settings::hotel_types() as $k => $l ) : ?>
+									<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $s['hotel']['type'], $k ); ?>><?php echo esc_html( $l ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td></tr>
+						<?php
+						self::text( 'name', __( 'Hotel name', 'wp-pro-hotel-info' ), array( 'ph' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), 'desc' => __( 'Empty = the site title.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'description', __( 'Short description', 'wp-pro-hotel-info' ), array( 'rows' => 2, 'desc' => __( 'One or two sentences about the hotel (used in schema).', 'wp-pro-hotel-info' ) ) );
+						?>
+					</table>
+
+					<h2><?php esc_html_e( 'Address', 'wp-pro-hotel-info' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<?php
+						self::text( 'street', __( 'Street address', 'wp-pro-hotel-info' ), array( 'ph' => '111 Moo 5, Chaweng Beach, Bophut' ) );
+						self::text( 'locality', __( 'City / district', 'wp-pro-hotel-info' ), array( 'ph' => 'Ko Samui' ) );
+						self::text( 'region', __( 'Province / region', 'wp-pro-hotel-info' ), array( 'ph' => 'Surat Thani' ) );
+						self::text( 'postal', __( 'Postal code', 'wp-pro-hotel-info' ), array( 'class' => 'small-text', 'ph' => '84320' ) );
+						self::text( 'country', __( 'Country code', 'wp-pro-hotel-info' ), array( 'class' => 'small-text', 'ph' => 'TH', 'desc' => __( 'Two letters, e.g. TH.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'lat', __( 'Latitude', 'wp-pro-hotel-info' ), array( 'class' => 'regular-text', 'ph' => '9.5494177' ) );
+						self::text( 'lng', __( 'Longitude', 'wp-pro-hotel-info' ), array( 'class' => 'regular-text', 'ph' => '100.0749521', 'desc' => __( 'In Google Maps, right-click the hotel and click the numbers to copy them.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'map_url', __( 'Map link', 'wp-pro-hotel-info' ), array( 'type' => 'url', 'desc' => __( 'Optional. Empty = a Google Maps link made from the coordinates or the address.', 'wp-pro-hotel-info' ) ) );
+						?>
+					</table>
+
+					<h2><?php esc_html_e( 'Contact', 'wp-pro-hotel-info' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<?php
+						self::text( 'phone', __( 'Phone', 'wp-pro-hotel-info' ), array( 'ph' => '+66 77 913 555', 'desc' => __( 'With the country code, as you want it shown.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'email', __( 'Email', 'wp-pro-hotel-info' ), array( 'type' => 'email' ) );
+						self::text( 'line_id', __( 'LINE ID', 'wp-pro-hotel-info' ), array( 'ph' => '@hotelname', 'desc' => __( 'Official account ID such as @hotelname, or a full LINE link.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'website', __( 'Website', 'wp-pro-hotel-info' ), array( 'type' => 'url', 'ph' => home_url( '/' ), 'desc' => __( 'Empty = this site.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'same_as', __( 'Social & review profiles', 'wp-pro-hotel-info' ), array( 'rows' => 3, 'ph' => "https://www.facebook.com/…\nhttps://www.instagram.com/…\nhttps://www.tripadvisor.com/…", 'desc' => __( 'One link per line (schema sameAs). The LINE link is added automatically.', 'wp-pro-hotel-info' ) ) );
+						?>
+					</table>
+
+					<h2><?php esc_html_e( 'Stay facts', 'wp-pro-hotel-info' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<?php
+						self::text( 'checkin_time', __( 'Check-in time', 'wp-pro-hotel-info' ), array( 'type' => 'time', 'class' => '', 'desc' => __( 'Used by {checkin_time} in answers and by checkinTime in schema.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'checkout_time', __( 'Check-out time', 'wp-pro-hotel-info' ), array( 'type' => 'time', 'class' => '', 'desc' => __( 'Used by {checkout_time} in answers and by checkoutTime in schema.', 'wp-pro-hotel-info' ) ) );
+						?>
+						<tr><th scope="row"><label for="wpphi-hotel-pets"><?php esc_html_e( 'Pets allowed (schema)', 'wp-pro-hotel-info' ); ?></label></th><td>
+							<select id="wpphi-hotel-pets" name="wpphi[hotel][pets]">
+								<option value="" <?php selected( $s['hotel']['pets'], '' ); ?>><?php esc_html_e( 'Use the Pets policy sentence', 'wp-pro-hotel-info' ); ?></option>
+								<option value="yes" <?php selected( $s['hotel']['pets'], 'yes' ); ?>><?php esc_html_e( 'Yes', 'wp-pro-hotel-info' ); ?></option>
+								<option value="no" <?php selected( $s['hotel']['pets'], 'no' ); ?>><?php esc_html_e( 'No', 'wp-pro-hotel-info' ); ?></option>
+							</select>
+						</td></tr>
+						<?php
+						self::text( 'star_rating', __( 'Star rating', 'wp-pro-hotel-info' ), array( 'type' => 'number', 'class' => 'small-text', 'desc' => __( 'Official hotel stars, 1–5. Leave empty if none.', 'wp-pro-hotel-info' ) ) );
+						self::text( 'rooms', __( 'Number of rooms', 'wp-pro-hotel-info' ), array( 'type' => 'number', 'class' => 'small-text' ) );
+						self::text( 'price_range', __( 'Price range', 'wp-pro-hotel-info' ), array( 'ph' => 'THB 3,500 – 18,000', 'desc' => __( 'E.g. "$$$" or "THB 3,500 – 18,000".', 'wp-pro-hotel-info' ) ) );
+						self::text( 'image', __( 'Main photo', 'wp-pro-hotel-info' ), array( 'type' => 'url', 'media' => true ) );
+						self::text( 'logo', __( 'Logo', 'wp-pro-hotel-info' ), array( 'type' => 'url', 'media' => true ) );
+						?>
+					</table>
+				</section>
+
+				<?php /* ---------------- Policies ---------------- */ ?>
+				<section class="wpphi-panel" data-panel="policies"<?php echo 'policies' === $tab ? '' : ' hidden'; ?>>
+					<h2><?php esc_html_e( 'Policy Facts', 'wp-pro-hotel-info' ); ?></h2>
+					<p><?php esc_html_e( 'One clear sentence each. A policy with no answer, or switched off, is hidden everywhere (widget, shortcodes and schema). Drag to change the order.', 'wp-pro-hotel-info' ); ?></p>
+					<p class="wpphi-placeholders"><?php esc_html_e( 'You can use:', 'wp-pro-hotel-info' ); ?>
+						<?php foreach ( array_keys( WPPHI_Settings::placeholders() ) as $ph ) : ?>
+							<code><?php echo esc_html( $ph ); ?></code>
+						<?php endforeach; ?>
+					</p>
+					<table class="widefat wpphi-policies">
+						<thead><tr><th></th><th><?php esc_html_e( 'On', 'wp-pro-hotel-info' ); ?></th><th><?php esc_html_e( 'Icon', 'wp-pro-hotel-info' ); ?></th><th><?php esc_html_e( 'Label · Question · Answer', 'wp-pro-hotel-info' ); ?></th><th></th></tr></thead>
+						<tbody>
+							<?php
+							foreach ( $s['policies'] as $id => $p ) {
+								self::policy_row( $id, $p );
+							}
+							?>
+						</tbody>
+					</table>
+					<p><button type="button" class="button wpphi-add"><span class="dashicons dashicons-plus-alt2"></span> <?php esc_html_e( 'Add a policy', 'wp-pro-hotel-info' ); ?></button>
+						<span class="description"><?php esc_html_e( 'Ideas: breakfast, Wi-Fi, smoking, extra bed, airport transfer, payment, deposit, quiet hours.', 'wp-pro-hotel-info' ); ?></span></p>
+					<script type="text/html" id="tmpl-wpphi-policy">
+						<?php
+						self::policy_row(
+							'',
+							array(
+								'label'    => '',
+								'question' => '',
+								'answer'   => '',
+								'icon'     => 'info',
+								'enabled'  => 1,
+							),
+							true
+						);
+						?>
+					</script>
+					<table class="form-table" role="presentation">
+						<tr><th scope="row"><label for="wpphi-time-format"><?php esc_html_e( 'Time format', 'wp-pro-hotel-info' ); ?></label></th><td>
+							<input type="text" id="wpphi-time-format" name="wpphi[display][time_format]" value="<?php echo esc_attr( $s['display']['time_format'] ); ?>" class="small-text" placeholder="<?php echo esc_attr( get_option( 'time_format' ) ); ?>">
+							<p class="description"><?php esc_html_e( 'How {checkin_time} / {checkout_time} are written. Empty = the site setting. E.g. H:i → 14:00, g:i A → 2:00 PM, g A → 2 PM.', 'wp-pro-hotel-info' ); ?></p>
+						</td></tr>
+					</table>
+				</section>
+
+				<?php /* ---------------- Schema ---------------- */ ?>
+				<section class="wpphi-panel" data-panel="schema"<?php echo 'schema' === $tab ? '' : ' hidden'; ?>>
+					<h2><?php esc_html_e( 'Schema (JSON-LD)', 'wp-pro-hotel-info' ); ?></h2>
+					<?php
+					$seo = defined( 'RANK_MATH_VERSION' ) ? 'Rank Math' : ( defined( 'WPSEO_VERSION' ) ? 'Yoast SEO' : '' );
+					?>
+					<table class="form-table" role="presentation">
+						<tr><th scope="row"><?php esc_html_e( 'Hotel schema', 'wp-pro-hotel-info' ); ?></th><td>
+							<fieldset>
+								<label><input type="radio" name="wpphi[schema][hotel]" value="auto" <?php checked( $s['schema']['hotel'], 'auto' ); ?>> <?php esc_html_e( 'Automatic — merge into the SEO plugin\'s schema when there is one', 'wp-pro-hotel-info' ); ?></label><br>
+								<label><input type="radio" name="wpphi[schema][hotel]" value="standalone" <?php checked( $s['schema']['hotel'], 'standalone' ); ?>> <?php esc_html_e( 'Always print its own script', 'wp-pro-hotel-info' ); ?></label><br>
+								<label><input type="radio" name="wpphi[schema][hotel]" value="off" <?php checked( $s['schema']['hotel'], 'off' ); ?>> <?php esc_html_e( 'Off', 'wp-pro-hotel-info' ); ?></label>
+							</fieldset>
+							<p class="description">
+								<?php
+								if ( $seo ) {
+									/* translators: %s: SEO plugin name */
+									echo esc_html( sprintf( __( '%s is active: with Automatic, the hotel facts go into its Organization node (one hotel, one @id) instead of adding a second hotel.', 'wp-pro-hotel-info' ), $seo ) );
+								} else {
+									esc_html_e( 'No Rank Math or Yoast found: Automatic prints its own script.', 'wp-pro-hotel-info' );
+								}
+								?>
+							</p>
+						</td></tr>
+						<tr><th scope="row"><?php esc_html_e( 'Where', 'wp-pro-hotel-info' ); ?></th><td>
+							<label><input type="radio" name="wpphi[schema][hotel_where]" value="front" <?php checked( $s['schema']['hotel_where'], 'front' ); ?>> <?php esc_html_e( 'Home page (every language)', 'wp-pro-hotel-info' ); ?></label><br>
+							<label><input type="radio" name="wpphi[schema][hotel_where]" value="all" <?php checked( $s['schema']['hotel_where'], 'all' ); ?>> <?php esc_html_e( 'Every page', 'wp-pro-hotel-info' ); ?></label>
+						</td></tr>
+						<tr><th scope="row"><?php esc_html_e( 'FAQPage schema', 'wp-pro-hotel-info' ); ?></th><td>
+							<label><input type="checkbox" name="wpphi[schema][faq]" value="on" <?php checked( $s['schema']['faq'], 'on' ); ?>> <?php esc_html_e( 'Add FAQPage on pages that show Policy Facts', 'wp-pro-hotel-info' ); ?></label>
+							<input type="hidden" name="wpphi[schema][faq_present]" value="1">
+							<p class="description"><?php esc_html_e( 'Only the policies shown on that page are included, so the schema always matches what visitors see. Several Policy Facts blocks on one page become one FAQPage.', 'wp-pro-hotel-info' ); ?></p>
+						</td></tr>
+					</table>
+					<h3><?php esc_html_e( 'Preview', 'wp-pro-hotel-info' ); ?></h3>
+					<p class="description"><?php esc_html_e( 'Saved settings, with every policy that has an answer. Save first to update.', 'wp-pro-hotel-info' ); ?>
+						<a href="<?php echo esc_url( 'https://search.google.com/test/rich-results?url=' . rawurlencode( home_url( '/' ) ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Test the home page in Google Rich Results Test', 'wp-pro-hotel-info' ); ?></a> ·
+						<a href="<?php echo esc_url( 'https://validator.schema.org/#url=' . rawurlencode( home_url( '/' ) ) ); ?>" target="_blank" rel="noopener">Schema.org validator</a></p>
+					<pre class="wpphi-preview"><?php echo esc_html( wp_json_encode( WPPHI_Schema::preview(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ); ?></pre>
+				</section>
+
+				<?php /* ---------------- Tools ---------------- */ ?>
+				<section class="wpphi-panel" data-panel="tools"<?php echo 'tools' === $tab ? '' : ' hidden'; ?>>
+					<h2><?php esc_html_e( 'How to show the facts', 'wp-pro-hotel-info' ); ?></h2>
+					<p><strong><?php esc_html_e( 'Elementor:', 'wp-pro-hotel-info' ); ?></strong> <?php esc_html_e( 'the Policy Facts widget is in the WP Pro category. With Elementor Pro, any text or link field can also use the dynamic tags in the "Hotel Info" group (e.g. the phone in the footer).', 'wp-pro-hotel-info' ); ?></p>
+					<table class="widefat striped wpphi-cheats">
+						<thead><tr><th><?php esc_html_e( 'Shortcode', 'wp-pro-hotel-info' ); ?></th><th><?php esc_html_e( 'Shows', 'wp-pro-hotel-info' ); ?></th></tr></thead>
+						<tbody>
+							<tr><td><code>[wpp_policy_facts]</code></td><td><?php esc_html_e( 'All policies as an accordion, with FAQPage schema', 'wp-pro-hotel-info' ); ?></td></tr>
+							<tr><td><code>[wpp_policy_facts items="checkin,checkout,pets" layout="table"]</code></td><td><?php esc_html_e( 'Some policies; layout accordion, list, grid or table', 'wp-pro-hotel-info' ); ?></td></tr>
+							<tr><td><code>[wpp_policy_facts layout="grid" columns="3" title="label" icons="yes"]</code></td><td><?php esc_html_e( 'Grid of short labels with icons', 'wp-pro-hotel-info' ); ?></td></tr>
+							<tr><td><code>[wpp_policy id="pets"]</code></td><td><?php esc_html_e( 'One answer as plain text', 'wp-pro-hotel-info' ); ?></td></tr>
+							<?php foreach ( WPPHI_Settings::field_choices() as $f => $l ) : ?>
+								<?php
+								if ( 0 === strpos( $f, 'policy:' ) ) {
+									continue;
+								}
+								$v = WPPHI_Settings::field( $f );
+								?>
+								<tr><td><code>[wpp_hotel field="<?php echo esc_html( $f ); ?>"]</code></td><td><?php echo esc_html( $l ); ?><?php echo '' !== $v ? ' — <em>' . esc_html( wp_html_excerpt( $v, 60, '…' ) ) . '</em>' : ''; ?></td></tr>
+							<?php endforeach; ?>
+							<tr><td><code>[wpp_hotel field="phone" link="yes"]</code></td><td><?php esc_html_e( 'Clickable phone. link="yes" also works for email, line_id (add friend), address (map) and website', 'wp-pro-hotel-info' ); ?></td></tr>
+						</tbody>
+					</table>
+
+					<h2><?php esc_html_e( 'Translations', 'wp-pro-hotel-info' ); ?></h2>
+					<p><?php esc_html_e( 'With WPML or Polylang the labels, questions, answers, name, description and address appear under String Translation (admin texts → wpphi_settings), so each language gets its own sentences and its own FAQPage.', 'wp-pro-hotel-info' ); ?></p>
+
+					<h2><?php esc_html_e( 'Copy settings to another site', 'wp-pro-hotel-info' ); ?></h2>
+					<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=wpphi_export' ), 'wpphi_export' ) ); ?>"><?php esc_html_e( 'Download settings (.json)', 'wp-pro-hotel-info' ); ?></a></p>
+					<p><label for="wpphi-import"><?php esc_html_e( 'Import: paste a settings file here, then click Import.', 'wp-pro-hotel-info' ); ?></label></p>
+					<textarea id="wpphi-import" name="wpphi_import" rows="4" class="large-text code"></textarea>
+					<p>
+						<button type="submit" class="button" name="wpphi_do_import" value="1"><?php esc_html_e( 'Import', 'wp-pro-hotel-info' ); ?></button>
+						<button type="submit" class="button-link-delete wpphi-reset" name="wpphi_reset" value="1"><?php esc_html_e( 'Reset all settings', 'wp-pro-hotel-info' ); ?></button>
+					</p>
+				</section>
+
+				<p class="submit wpphi-submit"><?php submit_button( __( 'Save settings', 'wp-pro-hotel-info' ), 'primary', 'submit', false ); ?></p>
+			</form>
+		</div>
+		<?php
+	}
+}

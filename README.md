@@ -1,0 +1,62 @@
+# WP Pro Hotel Info
+
+One place for a hotel's facts — by **WP Pro Design**. Requires WordPress 6.0+ and PHP 7.4+. The widget needs Elementor (free is enough); the shortcodes and schema work without it.
+
+Fill in the hotel's name, address, phone, LINE and one-sentence policies once. The **Policy Facts** widget, the shortcodes, Elementor dynamic tags and the **Hotel + FAQPage JSON-LD** all read from there, so the website and AI search always give the same answer.
+
+## Part 1 — Policy Facts
+
+### Settings (WP admin → Hotel Info)
+- **Hotel**: type (Hotel, Resort, Lodging business …), name, description, address, coordinates, map link, phone, email, **LINE ID**, website, social / review profiles, check-in and check-out times, pets (schema), star rating, number of rooms, price range, main photo, logo.
+- **Policy Facts**: check-in, check-out, children, pets, fees, cancellation, parking — plus any you add (breakfast, Wi-Fi, smoking, extra bed …). Each has a short label, a question and **one answer sentence**, an icon and an on/off switch; drag to reorder. An empty answer hides the policy everywhere. Answers can use `{checkin_time}`, `{checkout_time}`, `{hotel_name}`, `{phone}`, `{email}`, `{line_id}`, `{address}`.
+- **Schema**: Hotel schema Automatic / own script / off, on the home page or every page; FAQPage on/off; a live JSON-LD preview with links to the Rich Results Test.
+- **Usage & tools**: shortcode cheat sheet with the current values, settings export / import (copy a hotel's set-up to its staging site), reset.
+
+### Policy Facts widget (Elementor → WP Pro)
+- Layouts: **Accordion (FAQ)**, **List**, **Grid / cards** (columns per device) and **Table** (label · answer).
+- Pick which policies to show (empty = all), question or short label as the title, title tag, icons on/off, accordion open first / none / all, one open at a time, chevron or plus toggle.
+- Style: spacing, background (and when open), divider colour, border, radius, padding, shadow, alignment; icon colour, circle, size and line weight; title and answer typography and colours; table label width.
+- **Add to FAQPage schema** (on by default).
+
+### Shortcodes
+| Shortcode | Shows |
+|---|---|
+| `[wpp_policy_facts]` | All policies as an accordion, with FAQPage schema |
+| `[wpp_policy_facts items="checkin,checkout,pets" layout="table"]` | Some policies; `layout` = accordion, list, grid, table |
+| `[wpp_policy_facts layout="grid" columns="3" title="label"]` | Grid of short labels with icons |
+| `[wpp_policy id="pets"]` | One answer as text (`part="question"` for the question) |
+| `[wpp_hotel field="phone" link="yes"]` | One hotel fact; `link="yes"` for phone, email, line_id, address (map), website |
+
+Other attributes of `[wpp_policy_facts]`: `icons="no"`, `open="none|all"`, `exclusive="yes"`, `tag="h4"`, `schema="no"`.
+
+### Dynamic tags (Elementor Pro)
+Group **Hotel Info**: *Hotel Info* (any text field or policy answer) and *Hotel Info link* (tel:, mailto:, LINE, map, website) — e.g. the footer's address and phone.
+
+### Schema
+- **Hotel** (or Resort …): name, description, url, telephone, email, image, logo, address, geo, hasMap, priceRange, starRating, numberOfRooms, checkinTime, checkoutTime, petsAllowed, sameAs (+ LINE).
+- With **Rank Math** or **Yoast** and *Automatic*, the facts are merged into the SEO plugin's `#organization` node — one hotel with one `@id`, types such as `["Resort","Organization"]` — instead of a second hotel. Two nodes with that `@id` (e.g. Organization plus a custom Hotel node, as on Nora Buri) are folded into one.
+- **FAQPage** only on pages that show Policy Facts, with only the policies shown there; several blocks on one page become one FAQPage. Nothing is added in the Elementor editor.
+- Filters: `wpphi_hotel_schema`, `wpphi_faq_schema`.
+
+### Translations
+`wpml-config.xml` registers the name, description, address, labels, questions and answers as admin texts, so WPML / Polylang String Translation gives each language its own sentences and its own FAQPage.
+
+## Install
+
+1. Download `wp-pro-hotel-info.zip` from the [latest release](https://github.com/sixness/wp-pro-hotel-info/releases/latest).
+2. WordPress admin → **Plugins → Add New → Upload Plugin** → choose the zip → **Install Now** → **Activate**.
+3. Fill in **Hotel Info** in the admin menu, then add the **Policy Facts** widget (WP Pro category) or a shortcode.
+
+Updates come from GitHub Releases: "Update now" appears on the Plugins page.
+
+## Releasing a new version
+
+1. In `wp-pro-hotel-info.php` bump **both** the `Version:` header and `WPPHI_VERSION` to the same number (and `Last Updated:`).
+2. Add a `## X.Y.Z — YYYY-MM-DD` section at the top of `CHANGELOG.md`.
+3. Commit to `main` (locally or in GitHub's web editor).
+
+The **Release** workflow then builds `wp-pro-hotel-info.zip`, creates Release `vX.Y.Z` with the changelog notes and attaches the zip. Sites pick it up within ~6 hours, or immediately via **Check for updates** under the plugin name.
+
+## License
+
+GPL-2.0-or-later

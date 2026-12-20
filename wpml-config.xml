@@ -1,0 +1,21 @@
+<wpml-config>
+	<admin-texts>
+		<key name="wpphi_settings">
+			<key name="hotel">
+				<key name="name" />
+				<key name="description" />
+				<key name="street" />
+				<key name="locality" />
+				<key name="region" />
+				<key name="price_range" />
+			</key>
+			<key name="policies">
+				<key name="*">
+					<key name="label" />
+					<key name="question" />
+					<key name="answer" />
+				</key>
+			</key>
+		</key>
+	</admin-texts>
+</wpml-config>

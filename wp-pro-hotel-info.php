@@ -1,0 +1,100 @@
+<?php
+/**
+ * Plugin Name:       WP Pro Hotel Info
+ * Description:       One place for a hotel's facts — name, address, phone, LINE and one-sentence policies (check-in / check-out, children, pets, fees, cancellation, parking …). Shows them with the Policy Facts widget for Elementor and shortcodes, and writes matching Hotel + FAQPage JSON-LD, so the website and AI search read the same answers.
+ * Version:           1.0.0
+ * Last Updated:      2026-12-20
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ * Author:            WP Pro Design
+ * Plugin URI:        https://github.com/sixness/wp-pro-hotel-info
+ * Update URI:        https://github.com/sixness/wp-pro-hotel-info
+ * License:           GPL-2.0-or-later
+ * Text Domain:       wp-pro-hotel-info
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'WPPHI_VERSION', '1.0.0' );
+define( 'WPPHI_GITHUB_REPO', 'sixness/wp-pro-hotel-info' );
+define( 'WPPHI_FILE', __FILE__ );
+define( 'WPPHI_URL', plugin_dir_url( __FILE__ ) );
+define( 'WPPHI_PATH', plugin_dir_path( __FILE__ ) );
+define( 'WPPHI_OPTION', 'wpphi_settings' );
+
+require_once WPPHI_PATH . 'includes/class-wpphi-settings.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-render.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-schema.php';
+require_once WPPHI_PATH . 'includes/shortcodes.php';
+require_once WPPHI_PATH . 'includes/updater.php';
+
+if ( is_admin() ) {
+	require_once WPPHI_PATH . 'includes/class-wpphi-admin.php';
+	WPPHI_Admin::init();
+}
+
+WPPHI_Schema::init();
+
+add_action( 'wp_enqueue_scripts', 'wpphi_register_assets' );
+add_action( 'elementor/frontend/after_register_styles', 'wpphi_register_assets' );
+
+/**
+ * Front-end CSS, loaded only where Policy Facts is shown (widget dependency or shortcode).
+ */
+function wpphi_register_assets() {
+	if ( ! wp_style_is( 'wpphi-policy-facts', 'registered' ) ) {
+		wp_register_style( 'wpphi-policy-facts', WPPHI_URL . 'assets/css/policy-facts.css', array(), WPPHI_VERSION );
+	}
+}
+
+/* Elementor: widget, category and dynamic tags. */
+add_action(
+	'elementor/elements/categories_registered',
+	function ( $manager ) {
+		$cats = method_exists( $manager, 'get_categories' ) ? $manager->get_categories() : array();
+		if ( ! isset( $cats['wp-pro'] ) ) {
+			$manager->add_category(
+				'wp-pro',
+				array(
+					'title' => esc_html__( 'WP Pro', 'wp-pro-hotel-info' ),
+					'icon'  => 'eicon-favorite',
+				)
+			);
+		}
+	}
+);
+
+add_action(
+	'elementor/widgets/register',
+	function ( $widgets_manager ) {
+		wpphi_register_assets();
+		require_once WPPHI_PATH . 'includes/widgets/class-wpphi-policy-facts.php';
+		$widgets_manager->register( new WPPHI_Policy_Facts_Widget() );
+	}
+);
+
+add_action(
+	'elementor/dynamic_tags/register',
+	function ( $dynamic_tags ) {
+		if ( ! class_exists( '\Elementor\Core\DynamicTags\Tag' ) ) {
+			return;
+		}
+		require_once WPPHI_PATH . 'includes/dynamic-tags.php';
+		$dynamic_tags->register_group(
+			'wp-pro-hotel',
+			array( 'title' => esc_html__( 'Hotel Info', 'wp-pro-hotel-info' ) )
+		);
+		$dynamic_tags->register( new WPPHI_Tag_Text() );
+		$dynamic_tags->register( new WPPHI_Tag_URL() );
+	}
+);
+
+add_filter(
+	'plugin_action_links_' . plugin_basename( __FILE__ ),
+	function ( $links ) {
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=wp-pro-hotel-info' ) ) . '">' . esc_html__( 'Settings', 'wp-pro-hotel-info' ) . '</a>' );
+		return $links;
+	}
+);

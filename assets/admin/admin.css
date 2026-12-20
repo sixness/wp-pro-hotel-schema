@@ -1,0 +1,46 @@
+.wpphi-admin .wpphi-ver { font-size: 12px; color: #787c82; font-weight: 400; vertical-align: middle; }
+.wpphi-admin .wpphi-intro { max-width: 780px; color: #50575e; }
+.wpphi-admin .wpphi-panel { max-width: 1100px; }
+.wpphi-admin .wpphi-panel h2 { margin-top: 28px; }
+.wpphi-admin .wpphi-placeholders code { margin-right: 4px; }
+
+.wpphi-policies { margin-top: 12px; border-radius: 4px; }
+.wpphi-policies thead th { font-weight: 600; }
+.wpphi-policies td { vertical-align: top; padding: 12px 8px; }
+.wpphi-policies tr + tr td { border-top: 1px solid #f0f0f1; }
+.wpphi-policy__handle { width: 20px; cursor: move; color: #a7aaad; padding-top: 18px !important; }
+.wpphi-policy__on { width: 44px; padding-top: 16px !important; }
+.wpphi-policy__icon { width: 150px; }
+.wpphi-policy__icon select { width: 120px; margin-top: 4px; }
+.wpphi-icon-preview { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; background: #f0f6fc; color: #2271b1; }
+.wpphi-icon-preview svg { width: 20px; height: 20px; }
+.wpphi-policy__line { display: flex; gap: 8px; margin-bottom: 6px; }
+.wpphi-policy__label { flex: 0 0 180px; font-weight: 600; }
+.wpphi-policy__question { flex: 1 1 auto; }
+.wpphi-policy__text textarea { width: 100%; }
+.wpphi-policy__id { display: inline-block; margin-top: 4px; font-size: 11px; color: #646970; background: none; padding: 0; }
+.wpphi-policy__del { width: 30px; padding-top: 16px !important; }
+.wpphi-policy__del .button-link { color: #b32d2e; }
+.wpphi-policy.is-off td.wpphi-policy__text, .wpphi-policy.is-off td.wpphi-policy__icon { opacity: .45; }
+.wpphi-sort-ph { background: #f6f7f7; outline: 1px dashed #c3c4c7; }
+.wpphi-sort-ph td { height: 90px; }
+
+.wpphi-switch { position: relative; display: inline-block; width: 36px; height: 20px; }
+.wpphi-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.wpphi-switch span { position: absolute; inset: 0; background: #c3c4c7; border-radius: 20px; transition: background .15s; }
+.wpphi-switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform .15s; }
+.wpphi-switch input:checked + span { background: #2271b1; }
+.wpphi-switch input:checked + span::after { transform: translateX(16px); }
+.wpphi-switch input:focus-visible + span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2271b1; }
+
+.wpphi-add .dashicons { vertical-align: text-bottom; font-size: 16px; }
+.wpphi-preview { background: #1d2327; color: #e6edf3; padding: 16px; border-radius: 6px; max-height: 520px; overflow: auto; font-size: 12px; line-height: 1.5; }
+.wpphi-cheats code { white-space: nowrap; }
+.wpphi-reset { margin-left: 16px !important; }
+
+@media (max-width: 782px) {
+	.wpphi-policy__line { flex-direction: column; }
+	.wpphi-policy__label { flex-basis: auto; }
+	.wpphi-policy__icon { width: 60px; }
+	.wpphi-policy__icon select { width: 60px; }
+}

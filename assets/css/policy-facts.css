@@ -1,0 +1,179 @@
+/* WP Pro Hotel Info — Policy Facts */
+.wpphi {
+	--wpphi-gap: 0px;
+	--wpphi-pad: 18px 0;
+	--wpphi-bg: transparent;
+	--wpphi-bg-open: var(--wpphi-bg);
+	--wpphi-line: rgba(0, 0, 0, .12);
+	--wpphi-title: inherit;
+	--wpphi-title-active: var(--wpphi-title);
+	--wpphi-answer: inherit;
+	--wpphi-answer-gap: 6px;
+	--wpphi-icon: currentColor;
+	--wpphi-icon-bg: transparent;
+	--wpphi-icon-size: 22px;
+	--wpphi-icon-box: 22px;
+	--wpphi-toggle: currentColor;
+	--wpphi-cols: 3;
+	--wpphi-label-w: 32%;
+	--wpphi-dir: row;
+	--wpphi-align: left;
+	--wpphi-items: flex-start;
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+.wpphi *, .wpphi *::before, .wpphi *::after { box-sizing: border-box; }
+
+.wpphi__item { background: var(--wpphi-bg); }
+.wpphi__title {
+	margin: 0;
+	padding: 0;
+	color: var(--wpphi-title);
+	font-size: 1.05em;
+	line-height: 1.35;
+	font-weight: 600;
+}
+.wpphi__answer { color: var(--wpphi-answer); line-height: 1.6; }
+.wpphi__answer a { text-decoration: underline; }
+
+.wpphi__icon {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--wpphi-icon-box);
+	height: var(--wpphi-icon-box);
+	min-width: var(--wpphi-icon-size);
+	min-height: var(--wpphi-icon-size);
+	border-radius: 50%;
+	background: var(--wpphi-icon-bg);
+	color: var(--wpphi-icon);
+	line-height: 0;
+}
+.wpphi__icon svg, .wpphi__icon img, .wpphi__icon i {
+	width: var(--wpphi-icon-size);
+	height: var(--wpphi-icon-size);
+	font-size: var(--wpphi-icon-size);
+}
+
+/* Accordion -------------------------------------------------------------- */
+.wpphi--accordion { display: flex; flex-direction: column; gap: var(--wpphi-gap); }
+.wpphi--accordion .wpphi__item { border-bottom: 1px solid var(--wpphi-line); }
+.wpphi--accordion .wpphi__item:first-child { border-top: 1px solid var(--wpphi-line); }
+.wpphi--accordion .wpphi__item[open] { background: var(--wpphi-bg-open); }
+.wpphi--accordion .wpphi__head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: var(--wpphi-pad);
+	cursor: pointer;
+	list-style: none;
+	user-select: none;
+}
+.wpphi--accordion .wpphi__head::-webkit-details-marker { display: none; }
+.wpphi--accordion .wpphi__head::marker { content: ""; }
+.wpphi--accordion .wpphi__head:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.wpphi--accordion .wpphi__title { flex: 1 1 auto; transition: color .2s; }
+.wpphi--accordion .wpphi__item[open] .wpphi__title,
+.wpphi--accordion .wpphi__head:hover .wpphi__title { color: var(--wpphi-title-active); }
+.wpphi--accordion .wpphi__answer { padding: var(--wpphi-pad); padding-top: 0; margin-top: calc(var(--wpphi-answer-gap) - 6px); }
+.wpphi--accordion.wpphi--icons .wpphi__answer { padding-left: calc(var(--wpphi-icon-box) + 14px); }
+.wpphi--accordion .wpphi__answer { animation: wpphi-in .25s ease; }
+@keyframes wpphi-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.wpphi__toggle {
+	flex: 0 0 auto;
+	position: relative;
+	width: 14px;
+	height: 14px;
+	color: var(--wpphi-toggle);
+}
+/* Chevron (default) */
+.wpphi__toggle::before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 8px;
+	height: 8px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: translate(-50%, -70%) rotate(45deg);
+	transition: transform .25s;
+}
+.wpphi__item[open] .wpphi__toggle::before { transform: translate(-50%, -30%) rotate(-135deg); }
+/* Plus / minus */
+.wpphi-toggle-plus .wpphi__toggle::before,
+.wpphi-toggle-plus .wpphi__toggle::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 14px;
+	height: 2px;
+	border: 0;
+	background: currentColor;
+	transform: translate(-50%, -50%);
+	transition: transform .25s;
+}
+.wpphi-toggle-plus .wpphi__toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
+.wpphi-toggle-plus .wpphi__item[open] .wpphi__toggle::before { transform: translate(-50%, -50%); }
+.wpphi-toggle-plus .wpphi__item[open] .wpphi__toggle::after { transform: translate(-50%, -50%) rotate(0deg); }
+
+/* List ------------------------------------------------------------------- */
+.wpphi--list { display: flex; flex-direction: column; gap: var(--wpphi-gap); }
+.wpphi--list .wpphi__item { padding: var(--wpphi-pad); border-bottom: 1px solid var(--wpphi-line); }
+.wpphi--list .wpphi__item:last-child { border-bottom: 0; }
+
+/* Grid ------------------------------------------------------------------- */
+.wpphi--grid {
+	--wpphi-gap: 24px;
+	--wpphi-pad: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--wpphi-cols), minmax(0, 1fr));
+	gap: var(--wpphi-gap);
+}
+.wpphi--grid .wpphi__item { padding: var(--wpphi-pad); }
+
+.wpphi--list .wpphi__item,
+.wpphi--grid .wpphi__item {
+	display: flex;
+	flex-direction: var(--wpphi-dir);
+	align-items: var(--wpphi-items);
+	gap: 14px;
+	text-align: var(--wpphi-align);
+}
+.wpphi--list .wpphi__body, .wpphi--grid .wpphi__body { flex: 1 1 auto; min-width: 0; }
+.wpphi--list .wpphi__answer, .wpphi--grid .wpphi__answer { margin-top: var(--wpphi-answer-gap); }
+
+/* Table ------------------------------------------------------------------ */
+.wpphi--table { --wpphi-pad: 14px 0; display: flex; flex-direction: column; gap: var(--wpphi-gap); }
+.wpphi--table .wpphi__item {
+	display: grid;
+	grid-template-columns: var(--wpphi-label-w) minmax(0, 1fr);
+	gap: 16px;
+	padding: var(--wpphi-pad);
+	border-bottom: 1px solid var(--wpphi-line);
+	margin: 0;
+}
+.wpphi--table dt, .wpphi--table dd { margin: 0; }
+.wpphi--table .wpphi__head { display: flex; align-items: center; gap: 12px; }
+.wpphi--table .wpphi__title { font-size: 1em; }
+
+@media (max-width: 767px) {
+	.wpphi--table .wpphi__item { grid-template-columns: 1fr; gap: 4px; }
+	.wpphi--table.wpphi--icons .wpphi__answer { padding-left: calc(var(--wpphi-icon-box) + 12px); }
+}
+@media (max-width: 1024px) {
+	.wpphi--grid { grid-template-columns: repeat(min(var(--wpphi-cols), 2), minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+	.wpphi--grid { grid-template-columns: repeat(min(var(--wpphi-cols), 1), minmax(0, 1fr)); }
+}
+/* Elementor sets --wpphi-cols per device itself, so its own value wins there. */
+.elementor-widget-wpphi-policy-facts .wpphi--grid { grid-template-columns: repeat(var(--wpphi-cols), minmax(0, 1fr)); }
+
+@media (prefers-reduced-motion: reduce) {
+	.wpphi__toggle::before, .wpphi__toggle::after, .wpphi--accordion .wpphi__answer { transition: none; animation: none; }
+}

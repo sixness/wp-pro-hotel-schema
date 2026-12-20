@@ -1,0 +1,73 @@
+=== WP Pro Hotel Info ===
+By WP Pro Design. Widget needs Elementor (free is enough); shortcodes and schema work without it.
+Settings: WP admin > Hotel Info. Widget: Elementor panel > WP Pro > Policy Facts.
+
+--------------------------------------------------------------------------------
+Hotel Info > Hotel
+--------------------------------------------------------------------------------
+- Type: Hotel | Resort | Lodging business | Bed and breakfast | Hostel | Motel | Campground (schema @type)
+- Hotel name (empty = site title), short description
+- Address: street, city / district, province / region, postal code, country code (TH), latitude, longitude,
+  map link (empty = Google Maps link from the coordinates or the address)
+- Contact: phone, email, LINE ID (@name or a full LINE link), website (empty = this site),
+  social & review profiles (one link per line)
+- Stay facts: check-in time, check-out time, pets allowed for schema (Yes / No / use the Pets sentence),
+  star rating, number of rooms, price range, main photo, logo
+
+--------------------------------------------------------------------------------
+Hotel Info > Policy Facts
+--------------------------------------------------------------------------------
+Each row: on/off, icon, short label (Pets), question (Are pets allowed?), answer (one sentence).
+- Empty answer or switched off = hidden everywhere (widget, shortcodes, schema).
+- Drag rows to reorder; "Add a policy" for your own (breakfast, Wi-Fi, smoking, extra bed, transfer …).
+- Placeholders in answers: {checkin_time} {checkout_time} {hotel_name} {phone} {email} {line_id} {address}
+- Time format for {checkin_time}/{checkout_time}: empty = site setting; H:i = 14:00, g:i A = 2:00 PM.
+- The code under each row ([wpp_policy id="..."]) is the policy's id for shortcodes and the widget.
+
+--------------------------------------------------------------------------------
+Hotel Info > Schema
+--------------------------------------------------------------------------------
+- Hotel schema: Automatic (merge into Rank Math / Yoast Organization node when present, otherwise own
+  script) | Always own script | Off
+- Where: home page (every language) | every page
+- FAQPage schema: on pages that show Policy Facts, with only the policies shown there.
+- Preview of the JSON-LD + links to Google Rich Results Test and the Schema.org validator.
+
+--------------------------------------------------------------------------------
+Policy Facts widget
+--------------------------------------------------------------------------------
+Content
+- Show: pick policies (empty = all with an answer; order follows the settings page)
+- Layout: Accordion (FAQ) | List | Grid / cards | Table (label · answer)
+- Columns (grid, per device), Title shows: Question | Short label, Title HTML tag, Icons
+- Accordion: open at start (first / none / all), one open at a time, toggle icon (chevron / plus / none)
+- Add to FAQPage schema (on)
+Style
+- Items: space between, background, background when open, divider colour, border, radius, padding,
+  shadow, alignment (grid / list)
+- Icon: colour, background, icon size, circle size, line weight
+- Title: typography, colour, colour when open / hover, label column width (table), toggle colour
+- Answer: typography, colour, link colour, space above
+
+--------------------------------------------------------------------------------
+Shortcodes
+--------------------------------------------------------------------------------
+[wpp_policy_facts items="checkin,pets" layout="accordion|list|grid|table" title="question|label"
+                  icons="yes|no" open="first|none|all" exclusive="no|yes" tag="h3" schema="yes|no" columns="3"]
+[wpp_policy id="pets"]               answer text      ( part="question" for the question )
+[wpp_hotel field="phone" link="yes"] one hotel fact
+  fields: name address phone email line_id line_url website map_url checkin_time checkout_time description
+          street locality region postal country price_range star_rating rooms policy:{id}
+  link="yes": phone (tel:), email (mailto:), line_id (add friend), address (map), name / website
+
+--------------------------------------------------------------------------------
+Elementor Pro dynamic tags (group "Hotel Info")
+--------------------------------------------------------------------------------
+- Hotel Info: any field above, or a policy answer
+- Hotel Info link: phone, email, LINE, map, website
+
+--------------------------------------------------------------------------------
+Translations
+--------------------------------------------------------------------------------
+WPML / Polylang: String Translation > admin texts > wpphi_settings (name, description, address,
+labels, questions, answers).
