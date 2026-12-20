@@ -107,3 +107,47 @@ add_shortcode(
 		return '<a class="wpphi-link wpphi-link--' . esc_attr( $field ) . '" href="' . esc_url( $href, array( 'http', 'https', 'tel', 'mailto' ) ) . '"' . $ext . '>' . esc_html( $text ) . '</a>';
 	}
 );
+
+/*
+ * [wpp_room_compare rooms="12,15" rows="guests,size,bed,view,price,amenities" layout="rows|columns"
+ *                   amenities="list|matrix" guests="text|max" images="yes|no" both_units="no|yes"
+ *                   view_text="View room" book_text="Book now"]
+ */
+add_shortcode(
+	'wpp_room_compare',
+	function ( $atts ) {
+		$d = WPPHI_Compare::defaults();
+		$a = shortcode_atts(
+			array(
+				'rooms'      => '',
+				'rows'       => implode( ',', $d['rows'] ),
+				'layout'     => 'rows',
+				'amenities'  => 'list',
+				'guests'     => 'text',
+				'images'     => 'yes',
+				'both_units' => 'no',
+				'view_text'  => $d['view_text'],
+				'book_text'  => $d['book_text'],
+				'class'      => '',
+			),
+			$atts,
+			'wpp_room_compare'
+		);
+		wpphi_register_assets();
+		wp_enqueue_style( 'wpphi-room-compare' );
+		return WPPHI_Compare::render(
+			array(
+				'rooms'        => array_filter( array_map( 'absint', explode( ',', $a['rooms'] ) ) ),
+				'rows'         => array_filter( array_map( 'trim', explode( ',', $a['rows'] ) ) ),
+				'layout'       => $a['layout'],
+				'amenities_as' => $a['amenities'],
+				'guests_as'    => $a['guests'],
+				'show_image'   => 'no' !== $a['images'],
+				'size_both'    => 'yes' === $a['both_units'],
+				'view_text'    => $a['view_text'],
+				'book_text'    => $a['book_text'],
+				'class'        => sanitize_html_class( $a['class'] ),
+			)
+		);
+	}
+);

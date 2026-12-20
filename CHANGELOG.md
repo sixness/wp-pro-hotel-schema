@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 — 2026-12-20
+- New Elementor widget **Room Compare** (WP Pro category) and shortcode `[wpp_room_compare]`: the rooms compared in a table, read through the Rooms mapping (Hotel Schema → Rooms & Offers), so the numbers always match the HotelRoom schema.
+  - **One room per row** (turns into one card per room on phones) or **rooms side by side** (first column stays in place while the table scrolls on phones).
+  - Rows: max guests (as written, or "Up to 3 guests"), room size (m², ft², or both), bed, view, price from, amenities (short list with "+3 more", or check marks with one row per amenity when side by side). Rows no room has a value for are left out.
+  - Pick the rooms (in the order you pick them) or show all; room photo; "View room" and "Book now" buttons (booking link from Hotel Schema, or your own); every label editable.
+  - Style: lines, header and alternate-row backgrounds, padding, photo and column width, typography and colours, button colours and radius.
+
 ## 1.4.0 — 2026-12-20
 - **One FAQPage per page**: Elementor Accordion, Toggle and Nested Accordion widgets with "FAQ Schema" on now join the plugin's FAQPage instead of printing a second one, so a page with an FAQ accordion and Policy Facts has a single FAQPage (Schema → *One FAQPage per page*, on by default). Their answers go in as plain text (no `<p>` tags or `&amp;`), and a stray backtick at the end of a question is dropped.
 - Works with Elementor's element cache: those FAQ widgets are rendered on each visit so their questions are never missing.

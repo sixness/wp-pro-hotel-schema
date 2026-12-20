@@ -71,11 +71,24 @@ Style
 - Answer: typography, colour, link colour, space above
 
 --------------------------------------------------------------------------------
+Room Compare widget
+--------------------------------------------------------------------------------
+Content > Rooms: rooms (empty = all), layout (one room per row | rooms side by side), compare (rows, in
+  order), room photo, guests shown as (as written | most guests), size in m² and ft², amenities (short list |
+  check marks, side by side only), amenities listed
+Content > Labels & buttons: first column, a label per row, most guests text (%d), before the price,
+  more amenities text (%d), room page button, book button, book link (empty = hotel booking link)
+Style: table (lines, header / alternate row background, padding, photo width, room column width),
+  text (headings, room name, values, check mark), buttons (typography, colours, radius)
+
+--------------------------------------------------------------------------------
 Shortcodes
 --------------------------------------------------------------------------------
 [wpp_policy_facts items="checkin,pets" layout="accordion|list|grid|table" title="question|label"
                   icons="yes|no" open="first|none|all" exclusive="no|yes" tag="h3" schema="yes|no" columns="3"]
 [wpp_policy id="pets"]               answer text      ( part="question" for the question )
+[wpp_room_compare rows="guests,size,bed,view,price,amenities" layout="rows|columns" amenities="list|matrix"
+                  guests="text|max" images="yes|no" both_units="no|yes" rooms="12,15"]
 [wpp_hotel field="phone" link="yes"] one hotel fact
   fields: name address phone email line_id line_url website map_url checkin_time checkout_time description
           street locality region postal country price_range star_rating rooms policy:{id}

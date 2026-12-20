@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP Pro Hotel Schema
  * Description:       One place for a hotel's facts — name, address, phone, LINE and one-sentence policies — shown with the Policy Facts widget for Elementor and shortcodes, with matching Hotel + FAQPage JSON-LD, plus HotelRoom / Offer / ItemList schema built from the site's own room and offer fields, so the website and AI search read the same answers.
- * Version:           1.4.0
+ * Version:           1.5.0
  * Last Updated:      2026-12-20
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPPHI_VERSION', '1.4.0' );
+define( 'WPPHI_VERSION', '1.5.0' );
 define( 'WPPHI_GITHUB_REPO', 'sixness/wp-pro-hotel-schema' );
 define( 'WPPHI_FILE', __FILE__ );
 define( 'WPPHI_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,7 @@ require_once WPPHI_PATH . 'includes/class-wpphi-settings.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-content.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-source.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-render.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-compare.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-schema.php';
 require_once WPPHI_PATH . 'includes/shortcodes.php';
 require_once WPPHI_PATH . 'includes/updater.php';
@@ -48,6 +49,9 @@ add_action( 'elementor/frontend/after_register_styles', 'wpphi_register_assets' 
 function wpphi_register_assets() {
 	if ( ! wp_style_is( 'wpphi-policy-facts', 'registered' ) ) {
 		wp_register_style( 'wpphi-policy-facts', WPPHI_URL . 'assets/css/policy-facts.css', array(), WPPHI_VERSION );
+	}
+	if ( ! wp_style_is( 'wpphi-room-compare', 'registered' ) ) {
+		wp_register_style( 'wpphi-room-compare', WPPHI_URL . 'assets/css/room-compare.css', array(), WPPHI_VERSION );
 	}
 }
 
@@ -73,7 +77,9 @@ add_action(
 	function ( $widgets_manager ) {
 		wpphi_register_assets();
 		require_once WPPHI_PATH . 'includes/widgets/class-wpphi-policy-facts.php';
+		require_once WPPHI_PATH . 'includes/widgets/class-wpphi-room-compare.php';
 		$widgets_manager->register( new WPPHI_Policy_Facts_Widget() );
+		$widgets_manager->register( new WPPHI_Room_Compare_Widget() );
 	}
 );
 

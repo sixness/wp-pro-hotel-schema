@@ -42,6 +42,9 @@ Group **Hotel Info**: *Hotel Info* (any text field or policy answer) and *Hotel 
 ### Facts from the site's own Site Info
 If the site already keeps its address, phone and links in an **ACF options page** (e.g. *Site Info.*) or a site-info post, choose it under **Hotel → Where the facts come from** and click **Detect fields**. Each field then points to the source field (shown with a link icon and its current value), so editors keep updating the place they know and everything here follows. Fields the source doesn't have (name, coordinates, check-in times, stars …) stay typed in Hotel Schema.
 
+### Room Compare widget (Elementor → WP Pro)
+The rooms compared in a table — one room per row (cards on phones) or side by side with an amenity check-mark matrix — read through the Rooms mapping below, so the numbers match the HotelRoom schema. Shortcode: `[wpp_room_compare rooms="12,15" rows="guests,size,bed,view,price,amenities" layout="rows|columns" amenities="list|matrix" guests="text|max" both_units="yes"]`.
+
 ## Part 2 — Rooms & Offers schema
 
 **Hotel Schema → Rooms & Offers**: choose the post type of the rooms and of the offers, then point each item to the field the site already uses (ACF field, taxonomy, post meta, title, excerpt, featured image). **Detect fields** fills the choices from the field names; check and save. A preview shows the schema of the first item.

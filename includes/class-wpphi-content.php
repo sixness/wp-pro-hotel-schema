@@ -587,6 +587,44 @@ class WPPHI_Content {
 		return apply_filters( 'wpphi_room_schema', $node, $post_id );
 	}
 
+	/**
+	 * A room's facts for display (Room Compare), read through the same mapping as its schema.
+	 *
+	 * @return array name, url, image, guests (text as written), guests_max, size, bed[], view[], amenities[], price
+	 */
+	public static function room_facts( $post_id ) {
+		$c   = self::settings( 'rooms' );
+		$img = self::images( $post_id, self::src( $c, 'images' ), 1 );
+		if ( ! $img ) {
+			$img = self::images( $post_id, 'thumbnail', 1 );
+		}
+		$guests = self::text( $post_id, self::src( $c, 'occupancy' ) );
+		return array(
+			'id'         => (int) $post_id,
+			'name'       => self::text( $post_id, self::src( $c, 'name' ) ? self::src( $c, 'name' ) : 'title' ),
+			'url'        => get_permalink( $post_id ),
+			'image_id'   => (int) get_post_thumbnail_id( $post_id ),
+			'image'      => $img ? $img[0] : '',
+			'guests'     => $guests,
+			'guests_max' => self::occupancy( $guests ),
+			'size'       => self::number( self::text( $post_id, self::src( $c, 'size' ) ) ),
+			'size_unit'  => $c['size_unit'],
+			'bed'        => self::lists( $post_id, self::src( $c, 'bed' ) ),
+			'view'       => self::lists( $post_id, self::src( $c, 'view' ) ),
+			'amenities'  => self::lists( $post_id, self::src( $c, 'amenities' ) ),
+			'price'      => self::number( self::text( $post_id, self::src( $c, 'price' ) ) ),
+		);
+	}
+
+	/** Room posts for pickers: id => title. */
+	public static function room_choices() {
+		$out = array();
+		foreach ( self::list_posts( 'rooms' ) as $id ) {
+			$out[ $id ] = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
+		}
+		return $out;
+	}
+
 	/** Offer dates: array( validFrom, validThrough, availabilityStarts, availabilityEnds ). */
 	public static function offer_dates( $post_id ) {
 		$c                = self::settings( 'offers' );
