@@ -39,6 +39,8 @@ class WPPHI_Schema {
 
 	private static $hotel_on = false;
 
+	private static $extra_done = false;
+
 	public static function hook() {
 		if ( is_admin() || is_feed() || is_404() ) {
 			return;
@@ -51,7 +53,7 @@ class WPPHI_Schema {
 		}
 		if ( 'standalone' !== $mode && defined( 'RANK_MATH_VERSION' ) ) {
 			add_filter( 'rank_math/json_ld', array( __CLASS__, 'merge_rank_math' ), 99, 2 );
-			// If Rank Math prints no graph on this page, fall back to our own scripts.
+			// Our own scripts: rooms / offers / lists, and the hotel if Rank Math printed no graph here.
 			add_action( 'wp_head', array( __CLASS__, 'print_fallback' ), 999 );
 			return;
 		}
@@ -78,22 +80,20 @@ class WPPHI_Schema {
 	}
 
 	public static function print_all() {
-		if ( self::$hotel_done ) {
-			return;
-		}
-		if ( self::$hotel_on ) {
+		if ( ! self::$hotel_done && self::$hotel_on ) {
 			self::print_script( array( '@context' => 'https://schema.org' ) + self::hotel_node(), 'wpphi-hotel' );
 		}
-		foreach ( self::$extra['add'] as $node ) {
-			self::print_script( array( '@context' => 'https://schema.org' ) + self::strip( $node ), 'wpphi-' . strtolower( $node['@type'] ) );
-		}
 		self::$hotel_done = true;
+		if ( ! self::$extra_done ) {
+			foreach ( self::$extra['add'] as $node ) {
+				self::print_script( array( '@context' => 'https://schema.org' ) + self::strip( $node ), 'wpphi-' . strtolower( $node['@type'] ) );
+			}
+			self::$extra_done = true;
+		}
 	}
 
 	public static function print_fallback() {
-		if ( ! self::$hotel_done ) {
-			self::print_all();
-		}
+		self::print_all();
 	}
 
 	/** Whether the Hotel schema belongs on this request. */
@@ -256,35 +256,22 @@ class WPPHI_Schema {
 				}
 			}
 		}
+		// Rooms, offers and lists are printed in their own script (SEO plugins turn numbers and booleans
+		// into strings). Their node with the same @id in the SEO graph keeps only what this plugin doesn't
+		// write (e.g. mainEntityOfPage), so the two never disagree; search engines join them by @id.
 		foreach ( self::$extra['add'] as $node ) {
-			$own  = isset( $node['_own'] ) ? (array) $node['_own'] : array();
-			$node = self::strip( $node );
-			$hit  = null;
+			$own = isset( $node['_own'] ) ? (array) $node['_own'] : array();
 			foreach ( $graph as $key => $g ) {
-				if ( is_array( $g ) && ! empty( $g['@id'] ) && self::same_id( $g['@id'], $node['@id'] ) ) {
-					if ( null === $hit ) {
-						$hit = $key;
-					} else {
-						$graph[ $hit ] = self::merge_nodes( $graph[ $hit ], $g );
-						unset( $graph[ $key ] );
+				if ( ! is_array( $g ) || empty( $g['@id'] ) || ! self::same_id( $g['@id'], $node['@id'] ) ) {
+					continue;
+				}
+				foreach ( array_merge( $own, array_keys( self::strip( $node ) ) ) as $k ) {
+					if ( '@id' !== $k ) {
+						unset( $graph[ $key ][ $k ] );
 					}
 				}
+				$graph[ $key ]['@type'] = $node['@type'];
 			}
-			if ( null === $hit ) {
-				$graph[] = $node;
-				continue;
-			}
-			// Properties this plugin owns are replaced, not mixed with a template's old or empty values.
-			foreach ( $own as $k ) {
-				unset( $graph[ $hit ][ $k ] );
-			}
-			foreach ( array( 'price', 'validFrom', 'validThrough' ) as $k ) {
-				if ( isset( $graph[ $hit ][ $k ] ) && '' === $graph[ $hit ][ $k ] ) {
-					unset( $graph[ $hit ][ $k ] );
-				}
-			}
-			$graph[ $hit ] = self::merge_nodes( $graph[ $hit ], $node );
-			$graph[ $hit ]['@type'] = $node['@type']; // keep our type (HotelRoom / Offer / ItemList)
 		}
 		self::$hotel_done = true;
 		return $graph;

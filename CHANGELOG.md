@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1 — 2026-12-20
+- Rooms, offers and lists are printed in their own JSON-LD script with the same `@id` as the SEO plugin's node, which keeps only what this plugin doesn't write (e.g. `mainEntityOfPage`). Rank Math turned their numbers and `true` into text ("3", "1") when they were inside its graph.
+
 ## 1.2.0 — 2026-12-20
 - **Facts from the site's own Site Info**: on the Hotel tab, choose where the facts come from — typed in Hotel Info, an **ACF options page** (e.g. *Site Info.*) or a post of a site-info post type. Each field can then point to one of its fields (shown with a link icon and its current value); fields it doesn't have stay typed here. **Detect fields** links them from the field names. Everything — widget, shortcodes, dynamic tags, schema — follows the source, so the data lives in one place. WPML: the post of the current language is used.
 - Social & review profiles can come from several fields at once (Facebook, Instagram, TripAdvisor, YouTube …).
