@@ -19,7 +19,7 @@ class WPPHI_Tag_Text extends Tag {
 	}
 
 	public function get_title() {
-		return esc_html__( 'Hotel Info', 'wp-pro-hotel-info' );
+		return esc_html__( 'Hotel Info', 'wp-pro-hotel-schema' );
 	}
 
 	public function get_group() {
@@ -34,7 +34,7 @@ class WPPHI_Tag_Text extends Tag {
 		$this->add_control(
 			'field',
 			array(
-				'label'   => esc_html__( 'Field', 'wp-pro-hotel-info' ),
+				'label'   => esc_html__( 'Field', 'wp-pro-hotel-schema' ),
 				'type'    => Controls_Manager::SELECT,
 				'default' => 'phone',
 				'options' => WPPHI_Settings::field_choices(),
@@ -54,7 +54,7 @@ class WPPHI_Tag_URL extends Data_Tag {
 	}
 
 	public function get_title() {
-		return esc_html__( 'Hotel Info link', 'wp-pro-hotel-info' );
+		return esc_html__( 'Hotel Info link', 'wp-pro-hotel-schema' );
 	}
 
 	public function get_group() {
@@ -69,7 +69,7 @@ class WPPHI_Tag_URL extends Data_Tag {
 		$this->add_control(
 			'field',
 			array(
-				'label'   => esc_html__( 'Link to', 'wp-pro-hotel-info' ),
+				'label'   => esc_html__( 'Link to', 'wp-pro-hotel-schema' ),
 				'type'    => Controls_Manager::SELECT,
 				'default' => 'phone_link',
 				'options' => WPPHI_Settings::link_choices(),

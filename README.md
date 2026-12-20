@@ -1,4 +1,4 @@
-# WP Pro Hotel Info
+# WP Pro Hotel Schema
 
 One place for a hotel's facts — by **WP Pro Design**. Requires WordPress 6.0+ and PHP 7.4+. The widget needs Elementor (free is enough); the shortcodes and schema work without it.
 
@@ -60,7 +60,7 @@ If the site already keeps its address, phone and links in an **ACF options page*
 
 ## Install
 
-1. Download `wp-pro-hotel-info.zip` from the [latest release](https://github.com/sixness/wp-pro-hotel-info/releases/latest).
+1. Download `wp-pro-hotel-schema.zip` from the [latest release](https://github.com/sixness/wp-pro-hotel-schema/releases/latest).
 2. WordPress admin → **Plugins → Add New → Upload Plugin** → choose the zip → **Install Now** → **Activate**.
 3. Fill in **Hotel Schema** in the admin menu, then add the **Policy Facts** widget (WP Pro category) or a shortcode.
 
@@ -68,11 +68,11 @@ Updates come from GitHub Releases: "Update now" appears on the Plugins page.
 
 ## Releasing a new version
 
-1. In `wp-pro-hotel-info.php` bump **both** the `Version:` header and `WPPHI_VERSION` to the same number (and `Last Updated:`).
+1. In `wp-pro-hotel-schema.php` bump **both** the `Version:` header and `WPPHI_VERSION` to the same number (and `Last Updated:`).
 2. Add a `## X.Y.Z — YYYY-MM-DD` section at the top of `CHANGELOG.md`.
 3. Commit to `main` (locally or in GitHub's web editor).
 
-The **Release** workflow then builds `wp-pro-hotel-info.zip`, creates Release `vX.Y.Z` with the changelog notes and attaches the zip. Sites pick it up within ~6 hours, or immediately via **Check for updates** under the plugin name.
+The **Release** workflow then builds `wp-pro-hotel-schema.zip`, creates Release `vX.Y.Z` with the changelog notes and attaches the zip. Sites pick it up within ~6 hours, or immediately via **Check for updates** under the plugin name.
 
 ## License
 

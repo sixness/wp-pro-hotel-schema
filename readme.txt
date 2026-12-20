@@ -1,4 +1,4 @@
-=== WP Pro Hotel Info ===
+=== WP Pro Hotel Schema ===
 By WP Pro Design. Widget needs Elementor (free is enough); shortcodes and schema work without it.
 Settings: WP admin > Hotel Schema. Widget: Elementor panel > WP Pro > Policy Facts.
 

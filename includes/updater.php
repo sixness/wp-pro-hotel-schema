@@ -1,6 +1,6 @@
 <?php
 /**
- * Updates from GitHub Releases for WP Pro Hotel Info.
+ * Updates from GitHub Releases for WP Pro Hotel Schema.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /* ===========================================================================
  * Updates from GitHub Releases
- * Publish a release tagged vX.Y.Z with a wp-pro-hotel-info.zip asset and every
+ * Publish a release tagged vX.Y.Z with a wp-pro-hotel-schema.zip asset and every
  * site shows "Update now" on the Plugins page.
  * ======================================================================== */
 
@@ -29,7 +29,7 @@ function wpphi_github_latest( $force = false ) {
 		'timeout' => 10,
 		'headers' => array(
 			'Accept'     => 'application/vnd.github+json',
-			'User-Agent' => 'WP-Pro-Hotel-Info/' . WPPHI_VERSION . '; ' . home_url(),
+			'User-Agent' => 'WP-Pro-Hotel-Schema/' . WPPHI_VERSION . '; ' . home_url(),
 		),
 	) );
 
@@ -39,7 +39,7 @@ function wpphi_github_latest( $force = false ) {
 		if ( is_array( $json ) && ! empty( $json['tag_name'] ) && empty( $json['draft'] ) && empty( $json['prerelease'] ) ) {
 			$package = '';
 			foreach ( (array) ( $json['assets'] ?? array() ) as $asset ) {
-				if ( isset( $asset['name'], $asset['browser_download_url'] ) && 'wp-pro-hotel-info.zip' === $asset['name'] ) {
+				if ( isset( $asset['name'], $asset['browser_download_url'] ) && 'wp-pro-hotel-schema.zip' === $asset['name'] ) {
 					$package = $asset['browser_download_url'];
 					break;
 				}
@@ -72,7 +72,7 @@ add_filter( 'update_plugins_github.com', function ( $update, $plugin_data, $plug
 	}
 	return array(
 		'id'           => 'https://github.com/' . WPPHI_GITHUB_REPO,
-		'slug'         => 'wp-pro-hotel-info',
+		'slug'         => 'wp-pro-hotel-schema',
 		'version'      => $release['version'],
 		'url'          => 'https://github.com/' . WPPHI_GITHUB_REPO,
 		'package'      => $release['package'],
@@ -83,14 +83,14 @@ add_filter( 'update_plugins_github.com', function ( $update, $plugin_data, $plug
 
 // "View details" popup on the Plugins / Updates screens.
 add_filter( 'plugins_api', function ( $result, $action, $args ) {
-	if ( 'plugin_information' !== $action || empty( $args->slug ) || 'wp-pro-hotel-info' !== $args->slug ) {
+	if ( 'plugin_information' !== $action || empty( $args->slug ) || 'wp-pro-hotel-schema' !== $args->slug ) {
 		return $result;
 	}
 	$release = wpphi_github_latest();
 	$notes   = $release ? $release['notes'] : '';
 	return (object) array(
-		'name'          => 'WP Pro Hotel Info',
-		'slug'          => 'wp-pro-hotel-info',
+		'name'          => 'WP Pro Hotel Schema',
+		'slug'          => 'wp-pro-hotel-schema',
 		'version'       => $release ? $release['version'] : WPPHI_VERSION,
 		'author'        => '<a href="https://github.com/' . esc_attr( WPPHI_GITHUB_REPO ) . '">WP Pro Design</a>',
 		'homepage'      => 'https://github.com/' . WPPHI_GITHUB_REPO,
@@ -111,7 +111,7 @@ add_filter( 'upgrader_source_selection', function ( $source, $remote_source, $up
 	if ( empty( $hook_extra['plugin'] ) || plugin_basename( WPPHI_FILE ) !== $hook_extra['plugin'] || ! $wp_filesystem ) {
 		return $source;
 	}
-	$wanted = trailingslashit( $remote_source ) . 'wp-pro-hotel-info/';
+	$wanted = trailingslashit( $remote_source ) . 'wp-pro-hotel-schema/';
 	if ( untrailingslashit( $source ) === untrailingslashit( $wanted ) ) {
 		return $source;
 	}
@@ -149,9 +149,9 @@ add_action( 'admin_notices', function () {
 	}
 	$release = wpphi_github_latest();
 	if ( $release && version_compare( $release['version'], WPPHI_VERSION, '>' ) ) {
-		$msg = 'WP Pro Hotel Info ' . esc_html( $release['version'] ) . ' is available — use "Update now" below.';
+		$msg = 'WP Pro Hotel Schema ' . esc_html( $release['version'] ) . ' is available — use "Update now" below.';
 	} else {
-		$msg = 'WP Pro Hotel Info is up to date (' . esc_html( WPPHI_VERSION ) . ').';
+		$msg = 'WP Pro Hotel Schema is up to date (' . esc_html( WPPHI_VERSION ) . ').';
 	}
 	echo '<div class="notice notice-info is-dismissible"><p>' . $msg . '</p></div>';
 } );

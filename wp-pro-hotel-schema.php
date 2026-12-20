@@ -1,24 +1,24 @@
 <?php
 /**
- * Plugin Name:       WP Pro Hotel Info
+ * Plugin Name:       WP Pro Hotel Schema
  * Description:       One place for a hotel's facts — name, address, phone, LINE and one-sentence policies — shown with the Policy Facts widget for Elementor and shortcodes, with matching Hotel + FAQPage JSON-LD, plus HotelRoom / Offer / ItemList schema built from the site's own room and offer fields, so the website and AI search read the same answers.
- * Version:           1.2.2
+ * Version:           1.3.0
  * Last Updated:      2026-12-20
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            WP Pro Design
- * Plugin URI:        https://github.com/sixness/wp-pro-hotel-info
- * Update URI:        https://github.com/sixness/wp-pro-hotel-info
+ * Plugin URI:        https://github.com/sixness/wp-pro-hotel-schema
+ * Update URI:        https://github.com/sixness/wp-pro-hotel-schema
  * License:           GPL-2.0-or-later
- * Text Domain:       wp-pro-hotel-info
+ * Text Domain:       wp-pro-hotel-schema
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPPHI_VERSION', '1.2.2' );
-define( 'WPPHI_GITHUB_REPO', 'sixness/wp-pro-hotel-info' );
+define( 'WPPHI_VERSION', '1.3.0' );
+define( 'WPPHI_GITHUB_REPO', 'sixness/wp-pro-hotel-schema' );
 define( 'WPPHI_FILE', __FILE__ );
 define( 'WPPHI_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPPHI_PATH', plugin_dir_path( __FILE__ ) );
@@ -60,7 +60,7 @@ add_action(
 			$manager->add_category(
 				'wp-pro',
 				array(
-					'title' => esc_html__( 'WP Pro', 'wp-pro-hotel-info' ),
+					'title' => esc_html__( 'WP Pro', 'wp-pro-hotel-schema' ),
 					'icon'  => 'eicon-favorite',
 				)
 			);
@@ -86,7 +86,7 @@ add_action(
 		require_once WPPHI_PATH . 'includes/dynamic-tags.php';
 		$dynamic_tags->register_group(
 			'wp-pro-hotel',
-			array( 'title' => esc_html__( 'Hotel Info', 'wp-pro-hotel-info' ) )
+			array( 'title' => esc_html__( 'Hotel Info', 'wp-pro-hotel-schema' ) )
 		);
 		$dynamic_tags->register( new WPPHI_Tag_Text() );
 		$dynamic_tags->register( new WPPHI_Tag_URL() );
@@ -96,7 +96,7 @@ add_action(
 add_filter(
 	'plugin_action_links_' . plugin_basename( __FILE__ ),
 	function ( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=wp-pro-hotel-info' ) ) . '">' . esc_html__( 'Settings', 'wp-pro-hotel-info' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=wp-pro-hotel-schema' ) ) . '">' . esc_html__( 'Settings', 'wp-pro-hotel-schema' ) . '</a>' );
 		return $links;
 	}
 );

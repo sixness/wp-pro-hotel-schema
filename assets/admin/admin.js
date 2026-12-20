@@ -1,4 +1,4 @@
-/* WP Pro Hotel Info — settings page */
+/* WP Pro Hotel Schema — settings page */
 (function ($) {
 	'use strict';
 

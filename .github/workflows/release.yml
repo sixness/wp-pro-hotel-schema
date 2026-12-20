@@ -1,10 +1,10 @@
 name: Release
 
 # How to release a new version:
-#   1. Bump "Version:" and WPPHI_VERSION in wp-pro-hotel-info.php (same number),
+#   1. Bump "Version:" and WPPHI_VERSION in wp-pro-hotel-schema.php (same number),
 #      and add a "## X.Y.Z — date" section to CHANGELOG.md.
 #   2. Commit to main (from your computer or straight in GitHub's web editor).
-# This workflow then sees a version with no Release yet, builds wp-pro-hotel-info.zip,
+# This workflow then sees a version with no Release yet, builds wp-pro-hotel-schema.zip,
 # creates Release vX.Y.Z (notes from CHANGELOG.md) and attaches the zip.
 # Sites running the plugin then see "Update now" on their Plugins page.
 #
@@ -13,7 +13,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: ['wp-pro-hotel-info.php', 'CHANGELOG.md', '.github/workflows/release.yml']
+    paths: ['wp-pro-hotel-schema.php', 'CHANGELOG.md', '.github/workflows/release.yml']
     tags: ['v*']
   release:
     types: [published]
@@ -39,8 +39,8 @@ jobs:
       - name: Read version
         id: v
         run: |
-          header=$(grep -m1 -E '^\s*\*\s*Version:' wp-pro-hotel-info.php | awk '{print $NF}')
-          const=$(grep -m1 "define( 'WPPHI_VERSION'" wp-pro-hotel-info.php | sed -E "s/.*'([0-9.]+)'.*/\1/")
+          header=$(grep -m1 -E '^\s*\*\s*Version:' wp-pro-hotel-schema.php | awk '{print $NF}')
+          const=$(grep -m1 "define( 'WPPHI_VERSION'" wp-pro-hotel-schema.php | sed -E "s/.*'([0-9.]+)'.*/\1/")
           echo "header=$header constant=$const"
           if [ "$header" != "$const" ]; then
             echo "::error::Version header ($header) and WPPHI_VERSION ($const) differ"; exit 1
@@ -54,7 +54,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           # On a branch push, only release when this version has no Release yet.
           if [ "${{ github.ref_type }}" = "branch" ] && gh release view "$tag" >/dev/null 2>&1 \
-             && gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx 'wp-pro-hotel-info.zip'; then
+             && gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx 'wp-pro-hotel-schema.zip'; then
             echo "Release $tag already exists with zip — nothing to do."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
@@ -66,9 +66,9 @@ jobs:
       - name: Build zip
         if: steps.v.outputs.skip != 'true'
         run: |
-          mkdir -p build/wp-pro-hotel-info
-          cp -r wp-pro-hotel-info.php wpml-config.xml includes assets readme.txt README.md CHANGELOG.md build/wp-pro-hotel-info/
-          cd build && zip -r ../wp-pro-hotel-info.zip wp-pro-hotel-info
+          mkdir -p build/wp-pro-hotel-schema
+          cp -r wp-pro-hotel-schema.php wpml-config.xml includes assets readme.txt README.md CHANGELOG.md build/wp-pro-hotel-schema/
+          cd build && zip -r ../wp-pro-hotel-schema.zip wp-pro-hotel-schema
 
       - name: Release notes from CHANGELOG.md
         if: steps.v.outputs.skip != 'true'
@@ -84,6 +84,6 @@ jobs:
           TAG: ${{ steps.v.outputs.tag }}
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "WP Pro Hotel Info ${TAG#v}" --notes-file notes.md
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "WP Pro Hotel Schema ${TAG#v}" --notes-file notes.md
           fi
-          gh release upload "$TAG" wp-pro-hotel-info.zip --clobber
+          gh release upload "$TAG" wp-pro-hotel-schema.zip --clobber

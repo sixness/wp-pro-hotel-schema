@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0 — 2026-12-20
+- Renamed **WP Pro Hotel Schema** (was WP Pro Hotel Info): plugin folder `wp-pro-hotel-schema`, GitHub repo `sixness/wp-pro-hotel-schema`, settings page *Hotel Schema*. Settings are kept: they stay in the same option, so a site moving from WP Pro Hotel Info only deactivates and deletes the old plugin, then installs this one.
+
 ## 1.2.2 — 2026-12-20
 - The settings page is now called **Hotel Schema** in the WordPress dashboard menu (same address and settings as before).
 
