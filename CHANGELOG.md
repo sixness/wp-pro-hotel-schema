@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 — 2026-12-20
+- **One FAQPage per page**: Elementor Accordion, Toggle and Nested Accordion widgets with "FAQ Schema" on now join the plugin's FAQPage instead of printing a second one, so a page with an FAQ accordion and Policy Facts has a single FAQPage (Schema → *One FAQPage per page*, on by default). Their answers go in as plain text (no `<p>` tags or `&amp;`), and a stray backtick at the end of a question is dropped.
+- Works with Elementor's element cache: those FAQ widgets are rendered on each visit so their questions are never missing.
+
 ## 1.3.1 — 2026-12-20
 - Fix: with Rank Math, `petsAllowed: false` came out empty (`""`) in the hotel schema. Yes/no values merged into an SEO plugin's graph are now written as `"true"` / `"false"`.
 

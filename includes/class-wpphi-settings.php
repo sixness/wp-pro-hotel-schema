@@ -116,6 +116,7 @@ class WPPHI_Settings {
 				'hotel'       => 'auto',
 				'hotel_where' => 'front',
 				'faq'         => 'on',
+				'faq_combine' => 'on',
 			),
 			'display'  => array(
 				'time_format' => '',
@@ -513,6 +514,11 @@ class WPPHI_Settings {
 		$sc                            = isset( $in['schema'] ) && is_array( $in['schema'] ) ? $in['schema'] : array();
 		$out['schema']['hotel']        = isset( $sc['hotel'] ) && in_array( $sc['hotel'], array( 'auto', 'standalone', 'off' ), true ) ? $sc['hotel'] : 'auto';
 		$out['schema']['hotel_where']  = isset( $sc['hotel_where'] ) && in_array( $sc['hotel_where'], array( 'front', 'all' ), true ) ? $sc['hotel_where'] : 'front';
+		if ( isset( $sc['faq_combine'] ) ) {
+			$out['schema']['faq_combine'] = 'off' === $sc['faq_combine'] ? 'off' : 'on';
+		} else {
+			$out['schema']['faq_combine'] = empty( $sc['faq_present'] ) ? 'on' : 'off';
+		}
 		if ( isset( $sc['faq'] ) ) {
 			$out['schema']['faq'] = 'off' === $sc['faq'] ? 'off' : 'on';
 		} else {

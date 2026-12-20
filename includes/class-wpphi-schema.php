@@ -32,6 +32,67 @@ class WPPHI_Schema {
 	public static function init() {
 		add_action( 'wp', array( __CLASS__, 'hook' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'print_faq' ), 99 );
+		add_filter( 'elementor/widget/render_content', array( __CLASS__, 'take_elementor_faq' ), 99, 2 );
+		// With Elementor's element cache, static widgets are stored as HTML and not rendered again; FAQ
+		// widgets with "FAQ Schema" must render on every visit for their questions to join the FAQPage.
+		add_filter( 'elementor/element/is_dynamic_content', array( __CLASS__, 'faq_widgets_dynamic' ), 10, 3 );
+	}
+
+	public static function faq_widgets_dynamic( $dynamic, $raw, $element = null ) {
+		if ( $dynamic || ! is_array( $raw ) || empty( $raw['widgetType'] ) ) {
+			return $dynamic;
+		}
+		if ( in_array( $raw['widgetType'], array( 'accordion', 'toggle', 'nested-accordion' ), true )
+			&& isset( $raw['settings']['faq_schema'] ) && 'yes' === $raw['settings']['faq_schema']
+			&& 'off' !== WPPHI_Settings::schema_opt( 'faq' ) && 'off' !== WPPHI_Settings::schema_opt( 'faq_combine' ) ) {
+			return true;
+		}
+		return $dynamic;
+	}
+
+	/**
+	 * Elementor's Accordion / Toggle / Nested Accordion print their own FAQPage when "FAQ Schema" is on.
+	 * With "One FAQPage per page" on, their questions join this plugin's FAQPage instead, so a page
+	 * with an FAQ accordion and Policy Facts has one FAQPage (as Google expects), not two.
+	 */
+	public static function take_elementor_faq( $content, $widget ) {
+		if ( ! is_string( $content ) || false === strpos( $content, 'FAQPage' ) || 'off' === WPPHI_Settings::schema_opt( 'faq' ) || 'off' === WPPHI_Settings::schema_opt( 'faq_combine' ) ) {
+			return $content;
+		}
+		if ( ! in_array( $widget->get_name(), array( 'accordion', 'toggle', 'nested-accordion' ), true ) || is_admin() || self::is_editor() ) {
+			return $content;
+		}
+		return preg_replace_callback(
+			'#<script type="application/ld\+json">(.*?)</script>#s',
+			function ( $m ) {
+				$data = json_decode( $m[1], true );
+				if ( ! is_array( $data ) || 'FAQPage' !== ( isset( $data['@type'] ) ? $data['@type'] : '' ) || empty( $data['mainEntity'] ) ) {
+					return $m[0];
+				}
+				$items = array();
+				foreach ( (array) $data['mainEntity'] as $q ) {
+					$name = isset( $q['name'] ) ? self::plain( $q['name'] ) : '';
+					$text = isset( $q['acceptedAnswer']['text'] ) ? self::plain( $q['acceptedAnswer']['text'] ) : '';
+					if ( '' !== $name && '' !== $text ) {
+						$items[] = array(
+							'question' => $name,
+							'answer'   => $text,
+						);
+					}
+				}
+				if ( ! $items ) {
+					return $m[0];
+				}
+				self::add_faq( $items );
+				return '';
+			},
+			$content
+		);
+	}
+
+	private static function plain( $html ) {
+		$t = html_entity_decode( wp_strip_all_tags( (string) $html ), ENT_QUOTES, 'UTF-8' );
+		return trim( preg_replace( '/\s+/u', ' ', rtrim( $t, '`' ) ) );
 	}
 
 	/** @var array Room / offer / list nodes for this request, and @ids to drop from an SEO plugin's graph. */

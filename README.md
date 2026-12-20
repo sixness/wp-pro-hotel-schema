@@ -35,6 +35,7 @@ Group **Hotel Info**: *Hotel Info* (any text field or policy answer) and *Hotel 
 ### Schema
 - **Hotel** (or Resort …): name, description, url, telephone, email, image, logo, address, geo, hasMap, priceRange, starRating, numberOfRooms, checkinTime, checkoutTime, petsAllowed, sameAs (+ LINE).
 - With **Rank Math** or **Yoast** and *Automatic*, the facts are merged into the SEO plugin's `#organization` node — one hotel with one `@id`, types such as `["Resort","Organization"]` — instead of a second hotel. Two nodes with that `@id` (e.g. Organization plus a custom Hotel node, as on Nora Buri) are folded into one.
+- **One FAQPage per page**: Elementor Accordion / Toggle / Nested Accordion widgets with *FAQ Schema* on join the same FAQPage instead of printing a second one (setting, on by default).
 - **FAQPage** only on pages that show Policy Facts, with only the policies shown there; several blocks on one page become one FAQPage. Nothing is added in the Elementor editor.
 - Filters: `wpphi_hotel_schema`, `wpphi_faq_schema`.
 

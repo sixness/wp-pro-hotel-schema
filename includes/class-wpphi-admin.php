@@ -505,6 +505,8 @@ class WPPHI_Admin {
 							<label><input type="checkbox" name="wpphi[schema][faq]" value="on" <?php checked( $s['schema']['faq'], 'on' ); ?>> <?php esc_html_e( 'Add FAQPage on pages that show Policy Facts', 'wp-pro-hotel-schema' ); ?></label>
 							<input type="hidden" name="wpphi[schema][faq_present]" value="1">
 							<p class="description"><?php esc_html_e( 'Only the policies shown on that page are included, so the schema always matches what visitors see. Several Policy Facts blocks on one page become one FAQPage.', 'wp-pro-hotel-schema' ); ?></p>
+							<p><label><input type="checkbox" name="wpphi[schema][faq_combine]" value="on" <?php checked( $s['schema']['faq_combine'], 'on' ); ?>> <?php esc_html_e( 'One FAQPage per page: Elementor Accordion / Toggle widgets with "FAQ Schema" on join it', 'wp-pro-hotel-schema' ); ?></label></p>
+							<p class="description"><?php esc_html_e( 'Their questions go into the same FAQPage (as plain text) instead of a second one. Turn off to leave Elementor\'s own FAQ schema as it is.', 'wp-pro-hotel-schema' ); ?></p>
 						</td></tr>
 					</table>
 					<h3><?php esc_html_e( 'Preview', 'wp-pro-hotel-schema' ); ?></h3>
