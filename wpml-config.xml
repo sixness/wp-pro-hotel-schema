@@ -10,6 +10,19 @@
 				<key name="region" />
 				<key name="price_range" />
 			</key>
+			<key name="venues">
+				<key name="items">
+					<key name="*">
+						<key name="name" />
+						<key name="description" />
+						<key name="features" />
+					</key>
+				</key>
+			</key>
+			<key name="packages">
+				<key name="service_type" />
+				<key name="service_name" />
+			</key>
 			<key name="policies">
 				<key name="*">
 					<key name="label" />

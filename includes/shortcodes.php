@@ -151,3 +151,39 @@ add_shortcode(
 		);
 	}
 );
+
+/*
+ * [wpp_venue_capacity venues="tamarind-bay,sea-horse" columns="size,theatre,banquet,classroom"
+ *                     both_units="no|yes" description="no|yes" images="no|yes" venue_label="Venue"]
+ */
+add_shortcode(
+	'wpp_venue_capacity',
+	function ( $atts ) {
+		$a = shortcode_atts(
+			array(
+				'venues'      => '',
+				'columns'     => '',
+				'both_units'  => 'no',
+				'description' => 'no',
+				'images'      => 'no',
+				'venue_label' => 'Venue',
+				'class'       => '',
+			),
+			$atts,
+			'wpp_venue_capacity'
+		);
+		wpphi_register_assets();
+		wp_enqueue_style( 'wpphi-venue-capacity' );
+		return WPPHI_Capacity::render(
+			array(
+				'venues'      => array_filter( array_map( 'trim', explode( ',', $a['venues'] ) ) ),
+				'columns'     => array_filter( array_map( 'trim', explode( ',', $a['columns'] ) ) ),
+				'size_both'   => 'yes' === $a['both_units'],
+				'show_desc'   => 'yes' === $a['description'],
+				'show_image'  => 'yes' === $a['images'],
+				'venue_label' => $a['venue_label'],
+				'class'       => sanitize_html_class( $a['class'] ),
+			)
+		);
+	}
+);

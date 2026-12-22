@@ -109,6 +109,9 @@ class WPPHI_Schema {
 		$mode           = WPPHI_Settings::schema_opt( 'hotel' );
 		self::$hotel_on = 'off' !== $mode && self::hotel_here();
 		self::$extra    = WPPHI_Content::for_request();
+		$more           = WPPHI_Venues::for_request();
+		self::$extra['add']    = array_merge( self::$extra['add'], $more['add'] );
+		self::$extra['remove'] = array_merge( self::$extra['remove'], $more['remove'] );
 		if ( ! self::$hotel_on && ! self::$extra['add'] && ! self::$extra['remove'] ) {
 			return;
 		}

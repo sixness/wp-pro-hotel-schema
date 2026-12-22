@@ -48,6 +48,7 @@ class WPPHI_Admin {
 				'sources' => WPPHI_Content::sources( $pt ),
 				'rooms'   => WPPHI_Content::guess( $pt, 'rooms' ),
 				'offers'  => WPPHI_Content::guess( $pt, 'offers' ),
+				'packages' => WPPHI_Venues::guess( $pt ),
 			);
 		}
 		wp_add_inline_script( 'wpphi-admin', 'window.wpphiSources = ' . wp_json_encode( $src ) . ';', 'before' );
@@ -299,6 +300,158 @@ class WPPHI_Admin {
 		<?php
 	}
 
+	/** One venue row (card). */
+	private static function venue_row( $id, $v, $choices, $template = false ) {
+		$n    = $template ? '__v__' : esc_attr( $id );
+		$name = 'wpphi[venues][items][' . $n . ']';
+		$uid  = 'wpphi-venue-' . $n;
+		?>
+		<div class="wpphi-venue">
+			<div class="wpphi-venue__head">
+				<span class="wpphi-venue__handle dashicons dashicons-menu" title="<?php esc_attr_e( 'Drag to reorder', 'wp-pro-hotel-schema' ); ?>"></span>
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[id]" value="<?php echo esc_attr( $template ? '' : $id ); ?>">
+				<input type="text" name="<?php echo esc_attr( $name ); ?>[name]" value="<?php echo esc_attr( $v['name'] ); ?>" placeholder="<?php esc_attr_e( 'Venue name, e.g. Tamarind Bay', 'wp-pro-hotel-schema' ); ?>" class="wpphi-venue__name">
+				<select name="<?php echo esc_attr( $name ); ?>[type]">
+					<?php foreach ( WPPHI_Venues::types() as $k => $l ) : ?>
+						<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $v['type'], $k ); ?>><?php echo esc_html( $l ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<button type="button" class="button-link wpphi-vdel" title="<?php esc_attr_e( 'Remove', 'wp-pro-hotel-schema' ); ?>"><span class="dashicons dashicons-trash"></span></button>
+			</div>
+			<div class="wpphi-venue__grid">
+				<label><?php esc_html_e( 'Size', 'wp-pro-hotel-schema' ); ?><input type="text" inputmode="decimal" name="<?php echo esc_attr( $name ); ?>[size]" value="<?php echo esc_attr( $v['size'] ); ?>"></label>
+				<label><?php esc_html_e( 'Up to (guests)', 'wp-pro-hotel-schema' ); ?><input type="number" min="0" name="<?php echo esc_attr( $name ); ?>[guests]" value="<?php echo esc_attr( $v['guests'] ); ?>"></label>
+				<?php foreach ( WPPHI_Venues::layouts() as $k => $l ) : ?>
+					<label><?php echo esc_html( $l ); ?><input type="number" min="0" name="<?php echo esc_attr( $name ); ?>[capacity][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( isset( $v['capacity'][ $k ] ) ? $v['capacity'][ $k ] : '' ); ?>"></label>
+				<?php endforeach; ?>
+			</div>
+			<div class="wpphi-venue__cols">
+				<div>
+					<label><?php esc_html_e( 'Description', 'wp-pro-hotel-schema' ); ?><textarea name="<?php echo esc_attr( $name ); ?>[description]" rows="3"><?php echo esc_textarea( $v['description'] ); ?></textarea></label>
+					<label><?php esc_html_e( 'Features (one per line)', 'wp-pro-hotel-schema' ); ?><textarea name="<?php echo esc_attr( $name ); ?>[features]" rows="2" placeholder="<?php esc_attr_e( "Sea view\nProjector and sound system", 'wp-pro-hotel-schema' ); ?>"><?php echo esc_textarea( $v['features'] ); ?></textarea></label>
+					<label><?php esc_html_e( 'Photo', 'wp-pro-hotel-schema' ); ?>
+						<span class="wpphi-venue__img"><input type="url" id="<?php echo esc_attr( $uid ); ?>-img" name="<?php echo esc_attr( $name ); ?>[image]" value="<?php echo esc_attr( $v['image'] ); ?>"> <button type="button" class="button wpphi-media" data-target="<?php echo esc_attr( $uid ); ?>-img"><?php esc_html_e( 'Choose', 'wp-pro-hotel-schema' ); ?></button></span>
+					</label>
+				</div>
+				<div>
+					<label><?php esc_html_e( 'Schema on these pages', 'wp-pro-hotel-schema' ); ?>
+						<select name="<?php echo esc_attr( $name ); ?>[pages][]" multiple size="6">
+							<?php foreach ( $choices as $pid => $title ) : ?>
+								<option value="<?php echo esc_attr( $pid ); ?>" <?php selected( in_array( (int) $pid, array_map( 'intval', (array) $v['pages'] ), true ) ); ?>><?php echo esc_html( $title ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+					<?php if ( ! $template ) : ?>
+						<code>[wpp_venue_capacity venues="<?php echo esc_html( $id ); ?>"]</code>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	private static function venues_box() {
+		$s       = WPPHI_Settings::get();
+		$choices = WPPHI_Venues::page_choices();
+		?>
+		<div class="wpphi-box" data-kind="venues">
+			<h3><?php esc_html_e( 'Meeting rooms & venues', 'wp-pro-hotel-schema' ); ?></h3>
+			<?php foreach ( WPPHI_Venues::warnings() as $w ) : ?>
+				<div class="notice notice-warning inline"><p><?php echo esc_html( $w ); ?></p></div>
+			<?php endforeach; ?>
+			<p>
+				<label><?php esc_html_e( 'Size unit', 'wp-pro-hotel-schema' ); ?>
+					<select name="wpphi[venues][size_unit]">
+						<option value="sqm" <?php selected( $s['venues']['size_unit'], 'sqm' ); ?>>m² (sq.m.)</option>
+						<option value="sqft" <?php selected( $s['venues']['size_unit'], 'sqft' ); ?>>ft² (sq.ft.)</option>
+					</select></label>
+				<span class="description"><?php esc_html_e( 'Leave a capacity empty when the venue does not offer that layout. "Up to" is for venues without layouts (e.g. a beach ceremony for 150).', 'wp-pro-hotel-schema' ); ?></span>
+			</p>
+			<div class="wpphi-venues">
+				<?php
+				foreach ( $s['venues']['items'] as $id => $v ) {
+					$v             = array_merge( WPPHI_Venues::blank_venue(), (array) $v );
+					$v['capacity'] = array_merge( WPPHI_Venues::blank_venue()['capacity'], (array) $v['capacity'] );
+					self::venue_row( $id, $v, $choices );
+				}
+				?>
+			</div>
+			<p><button type="button" class="button wpphi-vadd"><span class="dashicons dashicons-plus-alt2"></span> <?php esc_html_e( 'Add a venue', 'wp-pro-hotel-schema' ); ?></button></p>
+			<script type="text/html" id="tmpl-wpphi-venue"><?php self::venue_row( '', WPPHI_Venues::blank_venue(), $choices, true ); ?></script>
+		</div>
+		<?php
+	}
+
+	private static function packages_box() {
+		$s    = WPPHI_Settings::get();
+		$c    = $s['packages'];
+		$pt   = $c['post_type'];
+		$base = 'wpphi[packages]';
+		$find = array( 'description', 'price', 'inclusions', 'valid' );
+		?>
+		<div class="wpphi-box" data-kind="packages">
+			<h3><?php esc_html_e( 'Packages', 'wp-pro-hotel-schema' ); ?></h3>
+			<table class="form-table" role="presentation">
+				<tr><th scope="row"><label for="wpphi-packages-pt"><?php esc_html_e( 'Post type', 'wp-pro-hotel-schema' ); ?></label></th><td>
+					<select id="wpphi-packages-pt" name="<?php echo esc_attr( $base ); ?>[post_type]" class="wpphi-pt">
+						<option value=""><?php esc_html_e( '— Off —', 'wp-pro-hotel-schema' ); ?></option>
+						<?php foreach ( WPPHI_Content::post_types() as $k => $l ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $pt, $k ); ?>><?php echo esc_html( $l ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<button type="button" class="button wpphi-detect"><?php esc_html_e( 'Detect fields', 'wp-pro-hotel-schema' ); ?></button>
+					<p class="description"><?php esc_html_e( 'E.g. the wedding packages. "Find in the page text" reads the price ("Package Price: Baht 210,000 net"), the list after "Package includes" and the "valid from … until …" sentence when the site keeps them in Elementor rather than in fields.', 'wp-pro-hotel-schema' ); ?></p>
+				</td></tr>
+				<?php foreach ( WPPHI_Venues::package_fields() as $f => $label ) : ?>
+					<?php $cur = isset( $c['map'][ $f ] ) ? $c['map'][ $f ] : ''; ?>
+					<tr class="wpphi-map-row"><th scope="row"><?php echo esc_html( $label ); ?></th><td>
+						<select name="<?php echo esc_attr( $base ); ?>[map][<?php echo esc_attr( $f ); ?>]" class="wpphi-src" data-field="<?php echo esc_attr( $f ); ?>" data-find="<?php echo in_array( $f, $find, true ) ? '1' : ''; ?>">
+							<option value="">—</option>
+							<?php if ( in_array( $f, $find, true ) ) : ?>
+								<optgroup label="<?php esc_attr_e( 'Page text', 'wp-pro-hotel-schema' ); ?>"><option value="find" <?php selected( $cur, 'find' ); ?>><?php esc_html_e( 'Find in the page text', 'wp-pro-hotel-schema' ); ?></option></optgroup>
+							<?php endif; ?>
+							<?php foreach ( WPPHI_Content::sources( $pt ) as $group => $opts ) : ?>
+								<optgroup label="<?php echo esc_attr( $group ); ?>">
+									<?php foreach ( $opts as $v => $l ) : ?>
+										<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $cur, $v ); ?>><?php echo esc_html( $l ); ?></option>
+									<?php endforeach; ?>
+								</optgroup>
+							<?php endforeach; ?>
+						</select>
+					</td></tr>
+				<?php endforeach; ?>
+				<tr><th scope="row"><label for="wpphi-pk-type"><?php esc_html_e( 'Service type', 'wp-pro-hotel-schema' ); ?></label></th><td>
+					<input type="text" id="wpphi-pk-type" name="<?php echo esc_attr( $base ); ?>[service_type]" value="<?php echo esc_attr( $c['service_type'] ); ?>" class="regular-text" placeholder="Wedding">
+					<p class="description"><?php esc_html_e( 'What the packages are, e.g. Wedding, Meeting package, Honeymoon.', 'wp-pro-hotel-schema' ); ?></p>
+				</td></tr>
+				<tr><th scope="row"><?php esc_html_e( 'Hub page', 'wp-pro-hotel-schema' ); ?></th><td>
+					<?php
+					wp_dropdown_pages(
+						array(
+							'name'              => esc_attr( $base ) . '[hub_page]',
+							'selected'          => (int) $c['hub_page'],
+							'show_option_none'  => __( '— None —', 'wp-pro-hotel-schema' ),
+							'option_none_value' => 0,
+						)
+					);
+					?>
+					<p class="description"><?php esc_html_e( 'The page that presents them (e.g. Wedding). It gets a Service with the priced packages as its catalog, and the venues shown on it.', 'wp-pro-hotel-schema' ); ?></p>
+				</td></tr>
+				<tr><th scope="row"><label for="wpphi-pk-name"><?php esc_html_e( 'Service name', 'wp-pro-hotel-schema' ); ?></label></th><td>
+					<input type="text" id="wpphi-pk-name" name="<?php echo esc_attr( $base ); ?>[service_name]" value="<?php echo esc_attr( $c['service_name'] ); ?>" class="regular-text" placeholder="<?php echo esc_attr( trim( ( $c['service_type'] ? $c['service_type'] . ' at ' : '' ) . WPPHI_Settings::name() ) ); ?>">
+				</td></tr>
+				<tr><th scope="row"><label for="wpphi-pk-cur"><?php esc_html_e( 'Default currency', 'wp-pro-hotel-schema' ); ?></label></th><td>
+					<input type="text" id="wpphi-pk-cur" name="<?php echo esc_attr( $base ); ?>[currency]" value="<?php echo esc_attr( $c['currency'] ); ?>" class="small-text" maxlength="3">
+				</td></tr>
+				<tr><th scope="row"><?php esc_html_e( 'Expired packages', 'wp-pro-hotel-schema' ); ?></th><td>
+					<input type="hidden" name="<?php echo esc_attr( $base ); ?>[hide_expired_present]" value="1">
+					<label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[hide_expired]" value="1" <?php checked( ! empty( $c['hide_expired'] ) ); ?>> <?php esc_html_e( 'No schema once the valid period (or WP Pro Post Expiry date) has passed', 'wp-pro-hotel-schema' ); ?></label>
+				</td></tr>
+			</table>
+		</div>
+		<?php
+	}
+
 	public static function page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -309,6 +462,7 @@ class WPPHI_Admin {
 			'hotel'    => __( 'Hotel', 'wp-pro-hotel-schema' ),
 			'policies' => __( 'Policy Facts', 'wp-pro-hotel-schema' ),
 			'content'  => __( 'Rooms & Offers', 'wp-pro-hotel-schema' ),
+			'venues'   => __( 'Venues & Packages', 'wp-pro-hotel-schema' ),
 			'schema'   => __( 'Schema', 'wp-pro-hotel-schema' ),
 			'tools'    => __( 'Usage & tools', 'wp-pro-hotel-schema' ),
 		);
@@ -473,6 +627,20 @@ class WPPHI_Admin {
 					<?php self::content_box( 'offers', __( 'Offers', 'wp-pro-hotel-schema' ), WPPHI_Content::offer_fields() ); ?>
 				</section>
 
+				<?php /* ---------------- Venues & Packages ---------------- */ ?>
+				<section class="wpphi-panel" data-panel="venues"<?php echo 'venues' === $tab ? '' : ' hidden'; ?>>
+					<h2><?php esc_html_e( 'Venues & Packages schema', 'wp-pro-hotel-schema' ); ?></h2>
+					<p class="wpphi-intro"><?php esc_html_e( 'Meeting rooms and event or wedding venues get MeetingRoom / EventVenue schema with their size and capacity, on the pages you choose. Packages (weddings, meetings …) get an Offer when the page shows a price, and the hub page gets a Service listing them. These are not Event schema: Event is only for a dated event such as a New Year gala.', 'wp-pro-hotel-schema' ); ?></p>
+					<?php self::venues_box(); ?>
+					<?php self::packages_box(); ?>
+					<?php $vp = WPPHI_Venues::preview(); ?>
+					<?php if ( $vp ) : ?>
+						<details class="wpphi-prev"><summary><?php esc_html_e( 'Preview (saved settings)', 'wp-pro-hotel-schema' ); ?></summary>
+							<pre class="wpphi-preview"><?php echo esc_html( wp_json_encode( $vp, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ); ?></pre>
+						</details>
+					<?php endif; ?>
+				</section>
+
 				<?php /* ---------------- Schema ---------------- */ ?>
 				<section class="wpphi-panel" data-panel="schema"<?php echo 'schema' === $tab ? '' : ' hidden'; ?>>
 					<h2><?php esc_html_e( 'Schema (JSON-LD)', 'wp-pro-hotel-schema' ); ?></h2>
@@ -519,13 +687,14 @@ class WPPHI_Admin {
 				<?php /* ---------------- Tools ---------------- */ ?>
 				<section class="wpphi-panel" data-panel="tools"<?php echo 'tools' === $tab ? '' : ' hidden'; ?>>
 					<h2><?php esc_html_e( 'How to show the facts', 'wp-pro-hotel-schema' ); ?></h2>
-					<p><strong><?php esc_html_e( 'Elementor:', 'wp-pro-hotel-schema' ); ?></strong> <?php esc_html_e( 'the Policy Facts widget is in the WP Pro category. With Elementor Pro, any text or link field can also use the dynamic tags in the "Hotel Info" group (e.g. the phone in the footer).', 'wp-pro-hotel-schema' ); ?></p>
+					<p><strong><?php esc_html_e( 'Elementor:', 'wp-pro-hotel-schema' ); ?></strong> <?php esc_html_e( 'the Policy Facts, Room Compare and Venue Capacity widgets are in the WP Pro category. With Elementor Pro, any text or link field can also use the dynamic tags in the "Hotel Info" group (e.g. the phone in the footer).', 'wp-pro-hotel-schema' ); ?></p>
 					<table class="widefat striped wpphi-cheats">
 						<thead><tr><th><?php esc_html_e( 'Shortcode', 'wp-pro-hotel-schema' ); ?></th><th><?php esc_html_e( 'Shows', 'wp-pro-hotel-schema' ); ?></th></tr></thead>
 						<tbody>
 							<tr><td><code>[wpp_policy_facts]</code></td><td><?php esc_html_e( 'All policies as an accordion, with FAQPage schema', 'wp-pro-hotel-schema' ); ?></td></tr>
 							<tr><td><code>[wpp_policy_facts items="checkin,checkout,pets" layout="table"]</code></td><td><?php esc_html_e( 'Some policies; layout accordion, list, grid or table', 'wp-pro-hotel-schema' ); ?></td></tr>
 							<tr><td><code>[wpp_policy_facts layout="grid" columns="3" title="label" icons="yes"]</code></td><td><?php esc_html_e( 'Grid of short labels with icons', 'wp-pro-hotel-schema' ); ?></td></tr>
+							<tr><td><code>[wpp_venue_capacity]</code></td><td><?php esc_html_e( 'Meeting rooms and venues with size and capacity by layout (Venues & Packages)', 'wp-pro-hotel-schema' ); ?></td></tr>
 							<tr><td><code>[wpp_policy id="pets"]</code></td><td><?php esc_html_e( 'One answer as plain text', 'wp-pro-hotel-schema' ); ?></td></tr>
 							<?php foreach ( WPPHI_Settings::field_choices() as $f => $l ) : ?>
 								<?php

@@ -125,7 +125,7 @@ class WPPHI_Settings {
 				'source' => '',
 				'map'    => array(),
 			),
-		) + WPPHI_Content::defaults();
+		) + WPPHI_Content::defaults() + WPPHI_Venues::defaults();
 	}
 
 	/** All settings, merged with defaults. */
@@ -148,6 +148,13 @@ class WPPHI_Settings {
 			$out[ $kind ] = array_merge( $defaults[ $kind ], $x );
 			$out[ $kind ]['map'] = array_merge( $defaults[ $kind ]['map'], isset( $x['map'] ) && is_array( $x['map'] ) ? $x['map'] : array() );
 		}
+		$vd = WPPHI_Venues::defaults();
+		$sv = isset( $saved['venues'] ) && is_array( $saved['venues'] ) ? $saved['venues'] : array();
+		$out['venues'] = array_merge( $vd['venues'], $sv );
+		$out['venues']['items'] = isset( $sv['items'] ) && is_array( $sv['items'] ) ? $sv['items'] : array();
+		$sp = isset( $saved['packages'] ) && is_array( $saved['packages'] ) ? $saved['packages'] : array();
+		$out['packages'] = array_merge( $vd['packages'], $sp );
+		$out['packages']['map'] = array_merge( $vd['packages']['map'], isset( $sp['map'] ) && is_array( $sp['map'] ) ? $sp['map'] : array() );
 		// Policies keep the saved order and the saved set (deleted ones stay deleted).
 		$out['policies'] = isset( $saved['policies'] ) && is_array( $saved['policies'] ) ? $saved['policies'] : $defaults['policies'];
 		foreach ( $out['policies'] as $id => $p ) {
@@ -526,7 +533,7 @@ class WPPHI_Settings {
 			$out['schema']['faq'] = empty( $sc['faq_present'] ) ? 'on' : 'off';
 		}
 		$out['display']['time_format'] = isset( $in['display']['time_format'] ) ? sanitize_text_field( wp_unslash( $in['display']['time_format'] ) ) : '';
-		$out                           = array_merge( $out, WPPHI_Content::sanitize( $in ) );
+		$out                           = array_merge( $out, WPPHI_Content::sanitize( $in ), WPPHI_Venues::sanitize( $in ) );
 		$out['hotel_src']              = WPPHI_Source::sanitize( isset( $in['hotel_src'] ) ? $in['hotel_src'] : array() );
 
 		return $out;

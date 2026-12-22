@@ -66,6 +66,9 @@
 	var sources = window.wpphiSources || {};
 	function fill($select, groups, value) {
 		$select.empty().append($('<option value="">').text('—'));
+		if ($select.data('find')) {
+			$select.append($('<optgroup label="Page text">').append($('<option value="find">').text('Find in the page text')));
+		}
 		$.each(groups || {}, function (label, opts) {
 			var $g = $('<optgroup>').attr('label', label);
 			$.each(opts, function (v, l) { $g.append($('<option>').val(v).text(l)); });
@@ -94,6 +97,26 @@
 		});
 		$(this).after($('<span class="wpphi-detected">').text(' ' + n + ' filled — check, then save.'));
 		setTimeout(function () { $box.find('.wpphi-detected').fadeOut(400, function () { $(this).remove(); }); }, 4000);
+	});
+
+	// Venues: add, remove, reorder.
+	var $venues = $wrap.find('.wpphi-venues');
+	if ($venues.length && $.fn.sortable) {
+		$venues.sortable({ handle: '.wpphi-venue__handle', axis: 'y', placeholder: 'wpphi-sort-ph', forcePlaceholderSize: true });
+	}
+	var vn = 0;
+	$wrap.on('click', '.wpphi-vadd', function () {
+		var html = $('#tmpl-wpphi-venue').html().replace(/__v__/g, 'new-' + Date.now() + '-' + (vn++));
+		var $row = $(html);
+		$venues.append($row);
+		$row.find('.wpphi-venue__name').trigger('focus');
+	});
+	$wrap.on('click', '.wpphi-vdel', function () {
+		var $row = $(this).closest('.wpphi-venue');
+		var label = $row.find('.wpphi-venue__name').val() || 'this venue';
+		if (window.confirm('Remove "' + label + '"?')) {
+			$row.remove();
+		}
 	});
 
 	// Hotel facts from a site-info source (ACF options page or post).

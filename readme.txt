@@ -82,6 +82,28 @@ Style: table (lines, header / alternate row background, padding, photo width, ro
   text (headings, room name, values, check mark), buttons (typography, colours, radius)
 
 --------------------------------------------------------------------------------
+Hotel Schema > Venues & Packages
+--------------------------------------------------------------------------------
+Meeting rooms & venues: name, type (MeetingRoom | EventVenue), size (m² or ft²), up to (guests),
+  capacity: theatre, classroom, banquet, U-shape, boardroom, cocktail (empty = layout not offered),
+  description, features (one per line), photo, schema on these pages. Warning when the capacity
+  cannot fit the size.
+Packages: post type, package name, description, image, price, inclusions, valid period
+  ("Find in the page text" for price / inclusions / valid period / description), service type
+  (e.g. Wedding), hub page, service name, default currency, expired packages.
+Schema: venue pages > MeetingRoom / EventVenue; package page > Offer (with price) or Service;
+  hub page > Service + OfferCatalog of the packages.
+
+--------------------------------------------------------------------------------
+Venue Capacity widget
+--------------------------------------------------------------------------------
+Content > Venues: venues (empty = all), columns (empty = every column with a value), size in m² and
+  ft², description under the name, photo
+Content > Labels: first column, a label per column, "Up to" value (%d), empty cell
+Style: lines, header background / text, alternate rows, first column background, venue name, numbers,
+  cell padding, photo width, typography
+
+--------------------------------------------------------------------------------
 Shortcodes
 --------------------------------------------------------------------------------
 [wpp_policy_facts items="checkin,pets" layout="accordion|list|grid|table" title="question|label"
@@ -89,6 +111,8 @@ Shortcodes
 [wpp_policy id="pets"]               answer text      ( part="question" for the question )
 [wpp_room_compare rows="guests,size,bed,view,price,amenities" layout="rows|columns" amenities="list|matrix"
                   guests="text|max" images="yes|no" both_units="no|yes" rooms="12,15"]
+[wpp_venue_capacity venues="tamarind-bay,marlin" columns="size,guests,theatre,classroom,banquet,ushape,boardroom,cocktail"
+                    both_units="no|yes" description="no|yes" images="no|yes" venue_label="Venue"]
 [wpp_hotel field="phone" link="yes"] one hotel fact
   fields: name address phone email line_id line_url website map_url checkin_time checkout_time description
           street locality region postal country price_range star_rating rooms policy:{id}

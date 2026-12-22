@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       WP Pro Hotel Schema
- * Description:       One place for a hotel's facts — name, address, phone, LINE and one-sentence policies — shown with the Policy Facts widget for Elementor and shortcodes, with matching Hotel + FAQPage JSON-LD, plus HotelRoom / Offer / ItemList schema built from the site's own room and offer fields, so the website and AI search read the same answers.
- * Version:           1.5.2
- * Last Updated:      2026-12-20
+ * Description:       One place for a hotel's facts — name, address, phone, LINE and one-sentence policies — shown with the Policy Facts widget for Elementor and shortcodes, with matching Hotel + FAQPage JSON-LD, plus HotelRoom / Offer / ItemList schema built from the site's own room and offer fields, MeetingRoom / EventVenue for meeting and wedding venues and Service / Offer for packages, so the website and AI search read the same answers.
+ * Version:           1.6.0
+ * Last Updated:      2026-12-22
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            WP Pro Design
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPPHI_VERSION', '1.5.2' );
+define( 'WPPHI_VERSION', '1.6.0' );
 define( 'WPPHI_GITHUB_REPO', 'sixness/wp-pro-hotel-schema' );
 define( 'WPPHI_FILE', __FILE__ );
 define( 'WPPHI_URL', plugin_dir_url( __FILE__ ) );
@@ -26,9 +26,11 @@ define( 'WPPHI_OPTION', 'wpphi_settings' );
 
 require_once WPPHI_PATH . 'includes/class-wpphi-settings.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-content.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-venues.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-source.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-render.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-compare.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-capacity.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-schema.php';
 require_once WPPHI_PATH . 'includes/shortcodes.php';
 require_once WPPHI_PATH . 'includes/updater.php';
@@ -52,6 +54,9 @@ function wpphi_register_assets() {
 	}
 	if ( ! wp_style_is( 'wpphi-room-compare', 'registered' ) ) {
 		wp_register_style( 'wpphi-room-compare', WPPHI_URL . 'assets/css/room-compare.css', array(), WPPHI_VERSION );
+	}
+	if ( ! wp_style_is( 'wpphi-venue-capacity', 'registered' ) ) {
+		wp_register_style( 'wpphi-venue-capacity', WPPHI_URL . 'assets/css/venue-capacity.css', array(), WPPHI_VERSION );
 	}
 }
 
@@ -78,8 +83,10 @@ add_action(
 		wpphi_register_assets();
 		require_once WPPHI_PATH . 'includes/widgets/class-wpphi-policy-facts.php';
 		require_once WPPHI_PATH . 'includes/widgets/class-wpphi-room-compare.php';
+		require_once WPPHI_PATH . 'includes/widgets/class-wpphi-venue-capacity.php';
 		$widgets_manager->register( new WPPHI_Policy_Facts_Widget() );
 		$widgets_manager->register( new WPPHI_Room_Compare_Widget() );
+		$widgets_manager->register( new WPPHI_Venue_Capacity_Widget() );
 	}
 );
 

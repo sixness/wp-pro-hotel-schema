@@ -59,8 +59,26 @@ The rooms compared in a table — one room per row (cards on phones) or side by 
 - Expired offers get no Offer schema and leave the list (setting).
 - With Rank Math / Yoast the nodes replace the ones with the same `@id` (`<url>#hotelroom`, `<url>#offer`), so Rank Math PRO schema templates and this plugin never give two different rooms or offers for one page.
 
+## Part 3 — Venues & Packages schema (Hotel Schema → Venues & Packages)
+Meeting rooms, ballrooms and wedding venues are typed once (they usually live only in an Elementor table): name, MeetingRoom or EventVenue, size, "up to" guests, capacity for theatre / classroom / banquet / U-shape / boardroom / cocktail, description, features, photo, and the pages that show it.
+
+| Where | Schema |
+|---|---|
+| Pages chosen for a venue | `MeetingRoom` / `EventVenue` — floorSize, maximumAttendeeCapacity, capacity per layout and features as amenityFeature, `containedInPlace` → the hotel |
+| Package page (e.g. a wedding package post) with a price | `Offer` — price, priceCurrency, tax included (from "net" / "++"), validFrom / validThrough, itemOffered (the package as a Service + its inclusions), `seller` → the hotel |
+| Package page with no price | `Service`; priced table rows ("Wedding video – From Baht 35,000") become an OfferCatalog of add-ons |
+| Hub page (e.g. Wedding) | `Service` (serviceType Wedding, provider → the hotel) with the priced packages as its OfferCatalog and the venues shown there |
+
+- **Find in the page text** reads facts sites keep in Elementor: the price after "Price" ("Package Price: Baht 210,000 net"), the list after "Package includes", the "valid from 1st April 2027 until 31st March 2028" sentence.
+- Expired packages (valid period or WP Pro Post Expiry date passed) get no schema and leave the catalog.
+- A capacity that cannot fit the size (more than 2.5 guests per m²) shows a warning on the settings page.
+- None of this is `Event`: Event is only for a dated event (a New Year gala), never for a venue or package page.
+
+### Venue Capacity widget (Elementor → WP Pro)
+The venues' size and capacity by layout as a table (cards on phones), from the same settings as the schema. Shortcode: `[wpp_venue_capacity venues="tamarind-bay,marlin" columns="size,theatre,banquet,classroom" both_units="yes" description="yes"]`.
+
 ### Translations
-`wpml-config.xml` registers the name, description, address, labels, questions and answers as admin texts, so WPML / Polylang String Translation gives each language its own sentences and its own FAQPage.
+`wpml-config.xml` registers the name, description, address, labels, questions and answers (and venue names, descriptions and features) as admin texts, so WPML / Polylang String Translation gives each language its own sentences and its own FAQPage.
 
 ## Install
 

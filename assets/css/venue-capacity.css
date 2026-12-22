@@ -1,0 +1,99 @@
+/* WP Pro Hotel Schema — Venue Capacity */
+.wpphi-cap {
+	--wpphi-cap-line: rgba(0, 0, 0, .12);
+	--wpphi-cap-head-bg: transparent;
+	--wpphi-cap-head: inherit;
+	--wpphi-cap-stripe: transparent;
+	--wpphi-cap-sticky-bg: #fff;
+	--wpphi-cap-name: inherit;
+	--wpphi-cap-text: inherit;
+	--wpphi-cap-pad: 12px 14px;
+	--wpphi-cap-img: 120px;
+	color: var(--wpphi-cap-text);
+}
+.wpphi-cap *, .wpphi-cap *::before, .wpphi-cap *::after { box-sizing: border-box; }
+.wpphi-cap__scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.wpphi-cap .wpphi-cap__table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	margin: 0;
+	background: none;
+	border: 0;
+	font-size: inherit;
+}
+.wpphi-cap .wpphi-cap__table th,
+.wpphi-cap .wpphi-cap__table td {
+	padding: var(--wpphi-cap-pad);
+	border: 0;
+	border-bottom: 1px solid var(--wpphi-cap-line);
+	text-align: center;
+	vertical-align: middle;
+	background: none;
+	line-height: 1.45;
+	white-space: nowrap;
+	word-break: normal;
+}
+.wpphi-cap .wpphi-cap__table thead th {
+	background-color: var(--wpphi-cap-head-bg);
+	color: var(--wpphi-cap-head);
+	font-weight: 600;
+	font-size: .85em;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+.wpphi-cap .wpphi-cap__table tbody tr:nth-child(even) > * { background-color: var(--wpphi-cap-stripe); }
+.wpphi-cap .wpphi-cap__table td { font-variant-numeric: tabular-nums; }
+.wpphi-cap .wpphi-cap__table td.is-empty { opacity: .45; }
+/* First column stays in view while the numbers scroll. */
+.wpphi-cap .wpphi-cap__table tr > :first-child {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	text-align: left;
+	white-space: normal;
+	min-width: 150px;
+	background-color: var(--wpphi-cap-sticky-bg);
+	box-shadow: 1px 0 0 var(--wpphi-cap-line);
+}
+.wpphi-cap .wpphi-cap__table thead tr > :first-child { background: linear-gradient(var(--wpphi-cap-head-bg), var(--wpphi-cap-head-bg)), var(--wpphi-cap-sticky-bg); }
+.wpphi-cap .wpphi-cap__table tbody tr:nth-child(even) > :first-child { background: linear-gradient(var(--wpphi-cap-stripe), var(--wpphi-cap-stripe)), var(--wpphi-cap-sticky-bg); }
+.wpphi-cap__name { display: block; font-weight: 600; color: var(--wpphi-cap-name); }
+.wpphi-cap__desc { display: block; font-weight: 400; font-size: .88em; opacity: .75; margin-top: 4px; min-width: 220px; }
+.wpphi-cap__img { display: block; width: var(--wpphi-cap-img); max-width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 8px; }
+
+/* Phones: one card per venue. */
+@media (max-width: 767px) {
+	.wpphi-cap .wpphi-cap__table thead { display: none; }
+	.wpphi-cap .wpphi-cap__table,
+	.wpphi-cap .wpphi-cap__table tbody,
+	.wpphi-cap .wpphi-cap__table tr { display: block; width: 100%; }
+	.wpphi-cap .wpphi-cap__table tr {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		border-bottom: 1px solid var(--wpphi-cap-line);
+		padding-bottom: 6px;
+	}
+	.wpphi-cap .wpphi-cap__table tr > :first-child {
+		grid-column: 1 / -1;
+		position: static;
+		box-shadow: none;
+		border-bottom: 0;
+	}
+	.wpphi-cap .wpphi-cap__table td {
+		display: flex;
+		flex-direction: column;
+		border: 0;
+		padding: 6px 8px;
+		white-space: normal;
+	}
+	.wpphi-cap .wpphi-cap__table td::before {
+		content: attr(data-label);
+		font-size: .75em;
+		letter-spacing: .04em;
+		text-transform: uppercase;
+		opacity: .65;
+	}
+	.wpphi-cap .wpphi-cap__table tbody tr:nth-child(even) > *,
+	.wpphi-cap .wpphi-cap__table tr > :first-child { background: none; }
+}

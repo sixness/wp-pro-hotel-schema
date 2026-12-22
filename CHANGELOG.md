@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 — 2026-12-22
+- New tab **Venues & Packages**:
+  - **Meeting rooms & venues**: type each venue once (MeetingRoom or EventVenue, size, "up to" guests, capacity for theatre / classroom / banquet / U-shape / boardroom / cocktail, description, features, photo) and choose the pages that show it. Those pages get MeetingRoom / EventVenue schema linked to the hotel. A warning shows when a capacity cannot fit the room's size (e.g. a row copied from a bigger room).
+  - **Packages** (e.g. a wedding post type): each package page gets an Offer (price, tax included from "net" / "++", valid dates, inclusions) or, with no price, a Service; priced table rows become add-on offers. The hub page (e.g. Wedding) gets a Service with the packages as its catalog and the venues shown there. Expired packages are left out.
+  - **Find in the page text**: price, inclusions, valid period and description can be read from the page itself when the site keeps them in Elementor ("Package Price: Baht 210,000 net", the list after "Package includes", "valid from 1st April 2027 until 31st March 2028").
+- New Elementor widget **Venue Capacity** and shortcode `[wpp_venue_capacity]`: the venues' size and capacity by layout as a table (cards on phones), from the same settings as the schema.
+
 ## 1.5.2 — 2026-12-20
 - Fix: Room Compare side by side — when the table scrolled sideways on a phone, the values slid under the first column and showed through it. The first column (and the "Amenities" title) now has a solid background (new setting *First column background*, white by default) and a light shadow.
 - Fix: the theme's table styles (e.g. Hello Elementor's grey rows and cell borders) no longer show through Room Compare.
