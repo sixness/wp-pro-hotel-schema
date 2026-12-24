@@ -789,7 +789,7 @@ class WPPHI_Site_Info {
 			$logo = (int) get_option( 'options_site_logo' );
 			if ( $logo ) {
 				set_theme_mod( 'custom_logo', $logo );
-			} else {
+			} elseif ( null !== get_option( 'options_site_logo', null ) ) { // Cleared on the form; never filled in is not the same.
 				remove_theme_mod( 'custom_logo' );
 			}
 		}

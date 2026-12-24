@@ -18,7 +18,7 @@ class WPPHI_Site_Form {
 	}
 
 	/** Who may edit the facts: editors and administrators. */
-	private static function cap() {
+	public static function cap() {
 		return (string) apply_filters( 'wpphi_site_info_capability', 'edit_pages' );
 	}
 
@@ -36,7 +36,7 @@ class WPPHI_Site_Form {
 	}
 
 	/** Tabs of the form, with the simple old fields the site had besides the standard ones. */
-	private static function tabs() {
+	public static function tabs() {
 		$tabs = array();
 		foreach ( WPPHI_Site_Info::form() as $tab => $rows ) {
 			foreach ( $rows as $r ) {
@@ -55,7 +55,7 @@ class WPPHI_Site_Form {
 	}
 
 	/** Option name of a form field, without the prefix. */
-	private static function option( $id ) {
+	public static function option( $id ) {
 		return 0 === strpos( $id, 'more:' ) ? substr( $id, 5 ) : WPPHI_Site_Info::name( $id );
 	}
 
@@ -187,7 +187,7 @@ class WPPHI_Site_Form {
 		echo '<p class="wpphi-si__save"><button type="submit" class="button button-primary button-large">Update</button></p></form></div>';
 	}
 
-	private static function clean( $f, $v ) {
+	public static function clean( $f, $v ) {
 		if ( 'gallery' === $f['type'] ) {
 			return array_values( array_map( 'strval', array_filter( array_map( 'absint', (array) $v ) ) ) );
 		}

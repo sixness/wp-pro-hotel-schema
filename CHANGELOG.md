@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0 — 2026-12-24
+- New: Site Info > Import / Export. Download every Site Info field as a CSV (one column per language), let the team fill it in with Excel or Google Sheets, and import the CSV or .xlsx again. The changes are shown before anything is saved, an empty cell changes nothing, "-" clears a field, and the last import can be undone.
+- Importing a settings file without a logo no longer removes the site's logo.
+
 ## 1.9.3 — 2026-12-24
 - Max guests: ages are no longer counted as guests ("3 adults and 1 child aged 5–11 years" → 4, in several languages), and "2–3 guests" is read as 3.
 - Views, beds and amenities: an ID is never printed as a name on translated pages.
