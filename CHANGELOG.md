@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.3 — 2026-12-24
+- Max guests: ages are no longer counted as guests ("3 adults and 1 child aged 5–11 years" → 4, in several languages), and "2–3 guests" is read as 3.
+- Views, beds and amenities: an ID is never printed as a name on translated pages.
+- Site Info in another language: default texts such as "- Hotel phone no. -" no longer appear on the form or on pages; an unfilled field uses the main language. Hotel type, country, 24-hour reception, pets and smoking always follow the main language.
+
 ## 1.9.2 — 2026-12-24
 - Empty stays empty: a new site no longer starts with check-in 14:00 / check-out 12:00. Times already saved are kept.
 - Offers: "15% off" in the price field is no longer read as a price of 15. "THB 1,300++" is marked as tax not included when no tax field says otherwise.

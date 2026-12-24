@@ -442,6 +442,11 @@ class WPPHI_Content {
 		return array_values( array_filter( $out, 'strlen' ) );
 	}
 
+	/** lists() for names: a bare number is the ID of a term whose field ACF can't read here (seen on WPML translations), not a name. */
+	private static function names( $post_id, $source ) {
+		return array_values( array_filter( self::lists( $post_id, $source ), function ( $x ) { return ! is_numeric( $x ); } ) );
+	}
+
 	/** Image URLs (featured image, ACF image / gallery, attachment ids or URLs). */
 	public static function images( $post_id, $source, $max = 10 ) {
 		$v    = self::raw( $post_id, $source );
@@ -506,7 +511,11 @@ class WPPHI_Content {
 		if ( is_numeric( $text ) ) {
 			return (int) $text;
 		}
-		$max = 0;
+		// Ages are not guests: "3 adults and 1 child aged 5–11 years" → 4.
+		$no_ages = preg_replace( array( '/\d+\s*(?:-|–|—|to)\s*\d+(?=\s*(?:years?|yrs?|y\.?o|ans|jahre?n?|ปี|ขวบ|שנים|岁|歲))/iu', '/(?:aged?|under|below|over|อายุ|âgée?s?(?: de)?|alter(?: von)?|im alter von|בגיל(?:אי)?|גיל(?:אי)?)\s*\d+(?:\s*(?:-|–|—|to|à|bis)\s*\d+)?/iu', '/\d+\s*(?:years?|yrs?|ans\b|jahre?n?|ปี|ขวบ|שנים|岁|歲)/iu' ), '', (string) $text );
+		$text    = preg_match( '/\d/', (string) $no_ages ) ? $no_ages : $text;
+		$text    = preg_replace( array( '/\bone\b|אחד/iu', '/\d+\s*(?:-|–|—)\s*(\d+)/u' ), array( '1', '$1' ), (string) $text ); // "one child", "2–3 guests".
+		$max     = 0;
 		foreach ( preg_split( '/,|;|\/|\bor\b|\|/i', (string) $text ) as $part ) {
 			preg_match_all( '/\d+/', $part, $m );
 			$max = max( $max, array_sum( array_map( 'intval', $m[0] ) ) );
@@ -689,7 +698,7 @@ class WPPHI_Content {
 				'unitCode' => 'sqft' === $c['size_unit'] ? 'FTK' : 'MTK',
 			);
 		}
-		$beds = self::lists( $post_id, self::src( $c, 'bed' ) );
+		$beds = self::names( $post_id, self::src( $c, 'bed' ) );
 		if ( $beds ) {
 			$node['bed'] = array();
 			foreach ( $beds as $b ) {
@@ -699,7 +708,7 @@ class WPPHI_Content {
 				);
 			}
 		}
-		$features = array_merge( self::lists( $post_id, self::src( $c, 'view' ) ), self::lists( $post_id, self::src( $c, 'amenities' ) ) );
+		$features = array_merge( self::names( $post_id, self::src( $c, 'view' ) ), self::names( $post_id, self::src( $c, 'amenities' ) ) );
 		if ( $features ) {
 			$node['amenityFeature'] = array();
 			foreach ( array_unique( $features ) as $f ) {
@@ -720,7 +729,7 @@ class WPPHI_Content {
 		if ( $x && isset( $node['bed'] ) && 1 === count( $node['bed'] ) ) {
 			$node['bed'][0]['numberOfBeds'] = $x;
 		}
-		$x = self::lists( $post_id, self::src( $c, 'category' ) );
+		$x = self::names( $post_id, self::src( $c, 'category' ) );
 		if ( $x ) {
 			$node['accommodationCategory'] = $x[0];
 		}
@@ -810,9 +819,9 @@ class WPPHI_Content {
 			'guests_max' => self::occupancy( $guests ),
 			'size'       => self::number( self::text( $post_id, self::src( $c, 'size' ) ) ),
 			'size_unit'  => $c['size_unit'],
-			'bed'        => self::lists( $post_id, self::src( $c, 'bed' ) ),
-			'view'       => self::lists( $post_id, self::src( $c, 'view' ) ),
-			'amenities'  => self::lists( $post_id, self::src( $c, 'amenities' ) ),
+			'bed'        => self::names( $post_id, self::src( $c, 'bed' ) ),
+			'view'       => self::names( $post_id, self::src( $c, 'view' ) ),
+			'amenities'  => self::names( $post_id, self::src( $c, 'amenities' ) ),
 			'price'      => self::number( self::text( $post_id, self::src( $c, 'price' ) ) ),
 		);
 	}

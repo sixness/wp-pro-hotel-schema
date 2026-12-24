@@ -43,6 +43,7 @@ class WPPHI_Site_Info {
 		add_filter( 'default_option_' . WPPHI_OPTION, array( __CLASS__, 'feed' ), 20 );
 		add_filter( 'wpphi_hotel_schema', array( __CLASS__, 'hotel_schema' ), 20 );
 		add_filter( 'acf/load_value/name=site_logo', array( __CLASS__, 'load_logo' ), 10, 2 );
+		add_filter( 'acf/load_value', array( __CLASS__, 'load_translation' ), 20, 3 );
 		add_action( 'acf/save_post', array( __CLASS__, 'saved' ), 20 );
 		add_action( 'acf/input/admin_head', array( __CLASS__, 'form_css' ) );
 		foreach ( array( 'the_content', 'elementor/frontend/the_content', 'wp_nav_menu', 'render_block' ) as $hook ) {
@@ -453,9 +454,23 @@ class WPPHI_Site_Info {
 		$put( $name, count( $v ), $key );
 	}
 
+	/** Facts that are the same in every language: always read from the main language. */
+	const SAME = array( 'stay_hotel_type', 'stay_country', 'stay_reception_24h', 'policy_pets_allowed', 'policy_smoking_allowed' );
+
+	/**
+	 * A text field that a translation has not filled in yet shows its default text ("- Hotel phone no. -") in ACF.
+	 * The form shows it empty instead, so saving a translation can't store that text; pages show the main language's value.
+	 */
+	public static function load_translation( $value, $post_id, $field ) {
+		if ( ! self::on() || ! is_string( $value ) || '' === $value || ! isset( $field['default_value'], $field['name'] ) || $value !== $field['default_value'] || ! in_array( $field['type'], array( 'text', 'textarea', 'email', 'url' ), true ) || ! preg_match( '/^options_[A-Za-z_-]{2,10}$/', (string) $post_id ) || null !== get_option( $post_id . '_' . $field['name'], null ) ) {
+			return $value;
+		}
+		return is_admin() && ! wp_doing_ajax() ? '' : get_option( 'options_' . $field['name'], '' );
+	}
+
 	/** A saved value by its option name, in the current language when there is one. */
 	public static function raw( $name ) {
-		$pid = self::prefix();
+		$pid = in_array( $name, self::SAME, true ) ? 'options' : self::prefix();
 		$v   = get_option( $pid . '_' . $name, '' );
 		if ( 'options' !== $pid && ( '' === $v || null === $v || false === $v ) ) {
 			$v = get_option( 'options_' . $name, '' );
