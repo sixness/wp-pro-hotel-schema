@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 — 2026-12-24
+- Prices written the German, French or Swiss way are read correctly in the schema: "1.430 THB" → 1430 (it was 1.43), "1 430 THB" → 1430, "1.430,50" → 1430.5. Applies to rooms, offers, packages and treatments.
+- Sizes with a decimal comma: "25,5 m²" → 25.5 (it was 255).
+
 ## 1.10.0 — 2026-12-24
 - New: Site Info > Import / Export. Download every Site Info field as a CSV (one column per language), let the team fill it in with Excel or Google Sheets, and import the CSV or .xlsx again. The changes are shown before anything is saved, an empty cell changes nothing, "-" clears a field, and the last import can be undone.
 - Importing a settings file without a logo no longer removes the site's logo.

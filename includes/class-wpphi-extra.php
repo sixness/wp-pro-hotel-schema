@@ -300,8 +300,8 @@ class WPPHI_Extra {
 			$rates = array();
 			for ( $j = 0, $m = $sub ? min( 50, (int) self::meta( $id, "{$key}_{$i}_{$sub}" ) ) : 1; $j < $m; $j++ ) {
 				$min     = (int) WPPHI_Content::number( $get( 'minutes', $j ) );
-				$min     = $min ? $min : (int) round( 60 * (float) WPPHI_Content::number( $get( 'hours', $j ) ) );
-				$rates[] = array( 'label' => self::minutes( $min ), 'minutes' => $min, 'price' => (float) WPPHI_Content::number( $get( 'price', $j ) ), 'note' => $get( 'note', $j ) );
+				$min     = $min ? $min : (int) round( 60 * (float) WPPHI_Content::number( $get( 'hours', $j ), true ) );
+				$rates[] = array( 'label' => self::minutes( $min ), 'minutes' => $min, 'price' => (float) WPPHI_Content::price( $get( 'price', $j ) ), 'note' => $get( 'note', $j ) );
 			}
 			$slug          = sanitize_title( $name );
 			$seen[ $slug ] = isset( $seen[ $slug ] ) ? $seen[ $slug ] + 1 : 1;

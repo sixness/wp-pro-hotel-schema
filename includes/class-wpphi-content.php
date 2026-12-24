@@ -489,19 +489,39 @@ class WPPHI_Content {
 	 * ------------------------------------------------------------------ */
 
 	/** First number in a text: "64 sq.m." → 64, "THB 3,800" → 3800. */
-	public static function number( $text ) {
-		if ( is_numeric( $text ) ) {
-			return 0 + $text;
+	public static function number( $text, $measure = false ) {
+		if ( is_int( $text ) || is_float( $text ) ) {
+			return $text;
 		}
-		if ( preg_match( '/\d[\d,]*(?:\.\d+)?/', (string) $text, $m ) ) {
-			return 0 + str_replace( ',', '', $m[0] );
+		return preg_match( '/' . self::NUMBER . '/u', (string) $text, $m ) ? self::amount( $m[0], $measure ) : null;
+	}
+
+	/** A number as people write it: 1430, 1,430, 1.430 (German), 1’430 (Swiss), 1 430 with a fixed space (French). */
+	const NUMBER = '\d+(?:[.,\'’\x{A0}\x{202F}]\d+)*';
+
+	/**
+	 * One written number as a number. "1.430" → 1430, "1.430,50" → 1430.5, "25,5" → 25.5.
+	 * With $measure a point is always a decimal point: a ceiling of "3.250 m" → 3.25.
+	 */
+	public static function amount( $n, $measure = false ) {
+		$sep = $measure ? ',' : '[.,\'’\x{A0}\x{202F}]';
+		if ( preg_match( '/^([1-9]\d{0,2}(?:(' . $sep . ')\d{3})(?:\2\d{3})*)(?:[.,](\d{1,2}))?$/u', $n, $m ) ) {
+			return 0 + ( preg_replace( '/\D/u', '', $m[1] ) . ( isset( $m[3] ) ? '.' . $m[3] : '' ) );
 		}
-		return null;
+		if ( preg_match( '/^(\d+),(\d{1,2})$/', $n, $m ) ) {
+			return 0 + "$m[1].$m[2]";
+		}
+		return preg_match( '/^\d[\d,]*(?:\.\d+)?/', $n, $m ) ? 0 + str_replace( ',', '', $m[0] ) : null;
 	}
 
 	/** Price in a text. A percentage is not a price: "15% off" → null, "THB 1,300++" → 1300. */
 	public static function price( $text ) {
-		return is_numeric( $text ) ? 0 + $text : self::number( preg_replace( '/\d[\d,.]*\s*%/', '', (string) $text ) );
+		if ( is_int( $text ) || is_float( $text ) ) {
+			return $text;
+		}
+		$text = preg_replace( '/\d[\d,.]*\s*%/', '', (string) $text );
+		$text = preg_replace( '/(?<![\d.,])(\d{1,3}) (?=\d{3}(?!\d))/', '$1,', $text ); // "1 430 THB" (French).
+		return self::number( $text );
 	}
 
 	/**
@@ -690,7 +710,7 @@ class WPPHI_Content {
 				'unitCode' => 'C62',
 			);
 		}
-		$size = self::number( self::text( $post_id, self::src( $c, 'size' ) ) );
+		$size = self::number( self::text( $post_id, self::src( $c, 'size' ) ), true );
 		if ( $size ) {
 			$node['floorSize'] = array(
 				'@type'    => 'QuantitativeValue',
@@ -756,7 +776,7 @@ class WPPHI_Content {
 	/** price, priceCurrency and, when a unit or tax field is chosen, priceSpecification. */
 	private static function room_rate( $post_id ) {
 		$c     = self::settings( 'rooms' );
-		$price = self::number( self::text( $post_id, self::src( $c, 'price' ) ) );
+		$price = self::price( self::text( $post_id, self::src( $c, 'price' ) ) );
 		if ( ! $price ) {
 			return array();
 		}
@@ -817,12 +837,12 @@ class WPPHI_Content {
 			'image'      => $img ? $img[0] : '',
 			'guests'     => $guests,
 			'guests_max' => self::occupancy( $guests ),
-			'size'       => self::number( self::text( $post_id, self::src( $c, 'size' ) ) ),
+			'size'       => self::number( self::text( $post_id, self::src( $c, 'size' ) ), true ),
 			'size_unit'  => $c['size_unit'],
 			'bed'        => self::names( $post_id, self::src( $c, 'bed' ) ),
 			'view'       => self::names( $post_id, self::src( $c, 'view' ) ),
 			'amenities'  => self::names( $post_id, self::src( $c, 'amenities' ) ),
-			'price'      => self::number( self::text( $post_id, self::src( $c, 'price' ) ) ),
+			'price'      => self::price( self::text( $post_id, self::src( $c, 'price' ) ) ),
 		);
 	}
 

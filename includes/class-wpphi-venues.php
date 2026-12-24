@@ -204,7 +204,7 @@ class WPPHI_Venues {
 				$pages[] = (int) self::s( 'packages' )['hub_page'];
 				$pages[] = (int) $c['wedding_list'];
 			}
-			$size = WPPHI_Content::number( WPPHI_Content::text( $p->ID, self::vsrc( 'size' ) ) );
+			$size = WPPHI_Content::number( WPPHI_Content::text( $p->ID, self::vsrc( 'size' ) ), true );
 			$desc = WPPHI_Content::text( $p->ID, self::vsrc( 'description' ) );
 			self::$posts[ $p->post_name ] = array(
 				'name'        => WPPHI_Content::text( $p->ID, 'title' ),
@@ -281,7 +281,7 @@ class WPPHI_Venues {
 			$props[] = array( '@type' => 'PropertyValue', 'name' => 'Floor size', 'value' => $node['floorSize']['value'], 'unitCode' => $node['floorSize']['unitCode'] );
 			unset( $node['floorSize'] );
 		}
-		$x = WPPHI_Content::number( WPPHI_Content::text( $id, self::vsrc( 'ceiling' ) ) );
+		$x = WPPHI_Content::number( WPPHI_Content::text( $id, self::vsrc( 'ceiling' ) ), true );
 		if ( $x ) {
 			$props[] = array( '@type' => 'PropertyValue', 'name' => 'Ceiling height', 'value' => $x, 'unitCode' => 'MTR' );
 		}
@@ -511,12 +511,12 @@ class WPPHI_Venues {
 			// The amount is on the same line, or on the next one ("Package Price:" / "Baht 210,000 net").
 			$hay = $l . ' ' . ( isset( $lines[ $i + 1 ] ) ? $lines[ $i + 1 ] : '' );
 			$hay = preg_replace( '/^.*?(price|rate|cost|ราคา)\b\s*:?/iu', '', $hay );
-			preg_match_all( '/(' . $cur . ')?\s*(\d[\d,]*(?:\.\d+)?)\s*(\+\+|' . $cur . ')?\s*(\+\+|net\b|nett\b|incl[a-z.]*|excl[a-z.]*)?/iu', $hay, $all, PREG_SET_ORDER );
+			preg_match_all( '/(' . $cur . ')?\s*(' . WPPHI_Content::NUMBER . ')\s*(\+\+|' . $cur . ')?\s*(\+\+|net\b|nett\b|incl[a-z.]*|excl[a-z.]*)?/iu', $hay, $all, PREG_SET_ORDER );
 			foreach ( $all as $m ) {
 				if ( empty( $m[1] ) && empty( $m[3] ) ) {
 					continue; // a number with no currency ("2 nights")
 				}
-				$price = 0 + str_replace( ',', '', $m[2] );
+				$price = WPPHI_Content::amount( $m[2] );
 				if ( $price <= 0 ) {
 					continue;
 				}
@@ -604,10 +604,10 @@ class WPPHI_Venues {
 			}
 			$last = end( $cells );
 			$cur  = self::currency_of( $last );
-			if ( $cur && preg_match( '/\d[\d,]*(?:\.\d+)?/', $last, $m ) ) {
+			if ( $cur && preg_match( '/' . WPPHI_Content::NUMBER . '/u', $last, $m ) ) {
 				$out[] = array(
 					'name'     => $cells[0],
-					'price'    => 0 + str_replace( ',', '', $m[0] ),
+					'price'    => WPPHI_Content::amount( $m[0] ),
 					'currency' => $cur,
 					'text'     => $last,
 				);
@@ -654,7 +654,7 @@ class WPPHI_Venues {
 			$price = self::find_price( $page() );
 		} elseif ( self::src( 'price' ) ) {
 			$t = WPPHI_Content::text( $post_id, self::src( 'price' ) );
-			$n = WPPHI_Content::number( $t );
+			$n = WPPHI_Content::price( $t );
 			if ( $n ) {
 				$price = array(
 					'price'    => $n,
@@ -800,7 +800,7 @@ class WPPHI_Venues {
 			$node['eligibleQuantity'] = array( '@type' => 'QuantitativeValue', 'maxValue' => $x, 'unitText' => 'guests' );
 		}
 		foreach ( WPPHI_Extra::rows( $post_id, self::src( 'extras' ), array( 'name', 'price' ) ) as $r ) {
-			$x = (float) WPPHI_Content::number( $r['price'] );
+			$x = (float) WPPHI_Content::price( $r['price'] );
 			if ( $r['name'] && $x ) {
 				$node['addOn'][] = array( '@type' => 'Offer', 'name' => WPPHI_Extra::plain( $r['name'] ), 'price' => $x, 'priceCurrency' => $p['price']['currency'] );
 			}
