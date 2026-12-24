@@ -109,9 +109,10 @@ class WPPHI_Schema {
 		$mode           = WPPHI_Settings::schema_opt( 'hotel' );
 		self::$hotel_on = 'off' !== $mode && self::hotel_here();
 		self::$extra    = WPPHI_Content::for_request();
-		$more           = WPPHI_Venues::for_request();
-		self::$extra['add']    = array_merge( self::$extra['add'], $more['add'] );
-		self::$extra['remove'] = array_merge( self::$extra['remove'], $more['remove'] );
+		foreach ( array( WPPHI_Venues::for_request(), WPPHI_Spa::for_request() ) as $more ) {
+			self::$extra['add']    = array_merge( self::$extra['add'], $more['add'] );
+			self::$extra['remove'] = array_merge( self::$extra['remove'], $more['remove'] );
+		}
 		if ( ! self::$hotel_on && ! self::$extra['add'] && ! self::$extra['remove'] ) {
 			return;
 		}
@@ -297,7 +298,33 @@ class WPPHI_Schema {
 			$node['sameAs'] = $same;
 		}
 
+		if ( WPPHI_Extra::full() ) {
+			$places = self::places();
+			if ( $places ) {
+				$node['containsPlace'] = $places;
+			}
+		}
 		return apply_filters( 'wpphi_hotel_schema', $node );
+	}
+
+	/** Rooms, venues and the spa, named by the hotel. */
+	private static function places() {
+		static $out = null;
+		if ( null !== $out ) {
+			return $out;
+		}
+		$out  = array();
+		$type = WPPHI_Content::settings( 'rooms' )['type'];
+		foreach ( WPPHI_Content::list_posts( 'rooms' ) as $id ) {
+			$out[] = array( '@type' => $type ? $type : 'HotelRoom', '@id' => WPPHI_Content::room_id( $id ), 'name' => WPPHI_Content::text( $id, 'title' ), 'url' => get_permalink( $id ) );
+		}
+		foreach ( WPPHI_Venues::venues() as $k => $v ) {
+			$out[] = array( '@type' => $v['type'], '@id' => WPPHI_Venues::venue_id( $k ), 'name' => $v['name'] ) + ( empty( $v['post'] ) ? array() : array( 'url' => get_permalink( $v['post'] ) ) );
+		}
+		if ( WPPHI_Spa::posts() ) {
+			$out[] = WPPHI_Spa::ref();
+		}
+		return $out;
 	}
 
 	/* ---------------------------------------------------------------------
@@ -480,7 +507,7 @@ class WPPHI_Schema {
 		self::$faq = array();
 	}
 
-	private static function print_script( $data, $id ) {
+	public static function print_script( $data, $id ) {
 		echo "\n" . '<script type="application/ld+json" class="' . esc_attr( $id ) . '">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 

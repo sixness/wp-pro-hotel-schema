@@ -79,3 +79,9 @@
 .wpphi-venue__img { display: flex; gap: 6px; }
 .wpphi-venue__img input { flex: 1; }
 @media (max-width: 782px) { .wpphi-venue__cols { grid-template-columns: 1fr; } }
+
+/* Columns of a repeater */
+.wpphi-cols__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; max-width: 860px; }
+.wpphi-cols__grid label { display: flex; flex-direction: column; gap: 4px; }
+.wpphi-cols__grid select { width: 100%; max-width: none; }
+.wpphi-fact .wpphi-fmap:not([hidden]) + .wpphi-ftext:not([hidden]) { display: block; margin-top: 6px; }

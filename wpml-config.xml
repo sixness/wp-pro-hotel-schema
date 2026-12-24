@@ -10,7 +10,15 @@
 				<key name="region" />
 				<key name="price_range" />
 			</key>
+			<key name="spa">
+				<key name="facts">
+					<key name="name" />
+					<key name="description" />
+					<key name="facilities" />
+				</key>
+			</key>
 			<key name="venues">
+				<key name="meeting_name" />
 				<key name="items">
 					<key name="*">
 						<key name="name" />

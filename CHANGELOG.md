@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.9.2 — 2026-12-24
+- Empty stays empty: a new site no longer starts with check-in 14:00 / check-out 12:00. Times already saved are kept.
+- Offers: "15% off" in the price field is no longer read as a price of 15. "THB 1,300++" is marked as tax not included when no tax field says otherwise.
+- Social links that are only the front page of a network (`https://www.facebook.com/`) are left out of the schema.
+- Coming from 1.6.0, this update also brings 1.7.0 to 1.9.1 (Site Info, Spa, event venues with their own pages): see CHANGELOG.md. The schema stays the same until new fields are chosen or Site Info is imported.
+- Detect fields prefers fields and taxonomies that have content over empty ones, and also finds `price_discount_rate`.
+
+## 1.9.1 — 2026-12-24
+- Site Info: every field has a Thai description of one line, so the boxes in a row line up.
+
+## 1.9.0 — 2026-12-24
+Schema that WP Pro Hotel Kit used to add is now made here, so any site can have it. Existing sites print exactly the same schema until new fields are chosen or the new option is switched on.
+- New tab **Spa**: each spa post is a Service with an Offer per treatment and length (from a repeater, also with prices in a repeater inside it), category, audience and booking link. The spa is a DaySpa inside the hotel; its facts (hours, days, phone, facilities, photos …) are typed there or read field by field from an options page or post.
+- **Event venues with a page of their own** (Venues & Packages): choose the post type and which field is which: use, photos, size, ceiling, setting, features, 11 layouts, tax, packages, questions. Each page gets MeetingRoom or EventVenue plus its package Offers; the meeting page gets a Service with rooms and packages. Venues typed in the settings keep working.
+- **Offers**: book from / until, stay from / until, minimum nights, days in advance, promo code, booking link. **Packages**: valid from, tax, more photos, guests, venues, extras with a price. **Rooms**: price unit, tax, bedrooms, bathrooms, beds, category.
+- Questions and answers of spa and venue pages (repeater) join the page's FAQPage.
+- **Complete page schema** (Schema tab, off by default): breadcrumb, main subject of every page, article details, the hotel naming its rooms, venues and spa, the room price as its own offer, and Rank Math's graph with real numbers, yes/no values and "&".
+- Field lists: cells of repeaters are no longer listed one by one, ACF fields nobody has filled in yet are, and a saved choice stays even when no post uses the field at the moment.
+- Filters: wpphi_spa_schema, wpphi_spa_service_schema, wpphi_meeting_schema, wpphi_breadcrumb, wpphi_article_schema, wpphi_article_mentions, wpphi_mention_type, wpphi_author_schema.
+
+## 1.8.0 — 2026-12-24
+- **Site Info no longer needs ACF Pro.** Without it the plugin shows its own form with the same tabs and fields (photo, gallery, rows to add and drag). Values are saved the same way, so ACF Pro can be added or removed later without losing anything. With ACF Pro nothing changes.
+- Facts saved by an ACF Site Info are found and imported even when ACF is switched off.
+- Without ACF, translations work with WPML and Polylang: switch the admin language and fill in the Site Info of that language; empty fields use the main language.
+- Link shortcuts for places without dynamic tags (WordPress menus, Gutenberg, free Elementor): `#site-phone`, `#site-email`, `#site-line`, `#site-map`, `#site-book`, `#site-facebook` … (list under Hotel Schema → Usage & tools).
+
+## 1.7.0 — 2026-12-24
+- **Site Info is part of the plugin** (needs ACF Pro): one page with the tabs General, Stay facts and Policy facts. Name, logo, contact, address, stay facts and policies are typed once; the schema, widgets, shortcodes and Elementor read them from there. Hotel Schema moves under the Site Info menu.
+- After installing or updating, a notice offers to **import**: an existing Site Info options page is taken over in one click (same fields and values, nothing is rewritten, extra fields are kept, can be undone), facts typed in Hotel Schema fill the empty fields, or start empty, or import a settings file from another site (now with Site Info facts and photos).
+- General: **Site Logo** (also the logo of the site), Phone, **Fax**, Email and **More contacts** (as many phones, emails, WhatsApp, LINE or links as needed). Old "Phone URL" / "Email URL" fields are gone from the form: those links are built from the number and the address, and designs that use them keep working.
+- Elementor: the dynamic tags are now **Site Info: text / link / image**. The choices open at once and show today's value, e.g. "Phone (call) · +66…"; no tel: or mailto: to type.
+- Booking link built from the Travelanium Property ID when no link is given.
+- Schema: faxNumber, contactPoint, amenityFeature, availableLanguage, paymentAccepted, currenciesAccepted, foundingDate, smokingAllowed and hotel photos from Site Info.
+- A policy sentence with {checkin_time} or {checkout_time} is hidden while that time is empty.
+
 ## 1.6.0 — 2026-12-22
 - New tab **Venues & Packages**:
   - **Meeting rooms & venues**: type each venue once (MeetingRoom or EventVenue, size, "up to" guests, capacity for theatre / classroom / banquet / U-shape / boardroom / cocktail, description, features, photo) and choose the pages that show it. Those pages get MeetingRoom / EventVenue schema linked to the hotel. A warning shows when a capacity cannot fit the room's size (e.g. a row copied from a bigger room).

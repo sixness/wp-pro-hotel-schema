@@ -107,8 +107,8 @@ class WPPHI_Settings {
 				'star_rating'   => '',
 				'rooms'         => '',
 				'same_as'       => '',
-				'checkin_time'  => '14:00',
-				'checkout_time' => '12:00',
+				'checkin_time'  => '',
+				'checkout_time' => '',
 				'pets'          => '',
 			),
 			'policies' => self::default_policies(),
@@ -117,6 +117,7 @@ class WPPHI_Settings {
 				'hotel_where' => 'front',
 				'faq'         => 'on',
 				'faq_combine' => 'on',
+				'full'        => 'off',
 			),
 			'display'  => array(
 				'time_format' => '',
@@ -125,7 +126,7 @@ class WPPHI_Settings {
 				'source' => '',
 				'map'    => array(),
 			),
-		) + WPPHI_Content::defaults() + WPPHI_Venues::defaults();
+		) + WPPHI_Content::defaults() + WPPHI_Venues::defaults() + WPPHI_Spa::defaults();
 	}
 
 	/** All settings, merged with defaults. */
@@ -152,6 +153,7 @@ class WPPHI_Settings {
 		$sv = isset( $saved['venues'] ) && is_array( $saved['venues'] ) ? $saved['venues'] : array();
 		$out['venues'] = array_merge( $vd['venues'], $sv );
 		$out['venues']['items'] = isset( $sv['items'] ) && is_array( $sv['items'] ) ? $sv['items'] : array();
+		$out['spa'] = array_merge( $defaults['spa'], isset( $saved['spa'] ) && is_array( $saved['spa'] ) ? $saved['spa'] : array() );
 		$sp = isset( $saved['packages'] ) && is_array( $saved['packages'] ) ? $saved['packages'] : array();
 		$out['packages'] = array_merge( $vd['packages'], $sp );
 		$out['packages']['map'] = array_merge( $vd['packages']['map'], isset( $sp['map'] ) && is_array( $sp['map'] ) ? $sp['map'] : array() );
@@ -175,6 +177,7 @@ class WPPHI_Settings {
 
 	public static function flush() {
 		self::$cache = null;
+		WPPHI_Venues::flush();
 	}
 
 	/** One hotel field: from the site-info source when it is mapped there, otherwise as typed here. */
@@ -237,9 +240,7 @@ class WPPHI_Settings {
 	}
 
 	public static function phone_link() {
-		// "+66 (0)76 391 123" → +6676391123: the trunk 0 in brackets is not dialled from abroad.
-		$p = preg_replace( '/[^0-9+]/', '', preg_replace( '/\(0\)/', '', self::hotel( 'phone' ) ) );
-		return '' !== $p ? 'tel:' . $p : '';
+		return WPPHI_Site_Info::link( 'phone', self::hotel( 'phone' ) );
 	}
 
 	public static function map_link() {
@@ -320,6 +321,11 @@ class WPPHI_Settings {
 			if ( empty( $p['enabled'] ) ) {
 				continue;
 			}
+			foreach ( array( 'checkin_time', 'checkout_time' ) as $t ) {
+				if ( false !== strpos( $p['answer'], '{' . $t . '}' ) && '' === self::hotel( $t ) ) {
+					$p['answer'] = ''; // "Check-in is from ." says nothing.
+				}
+			}
 			$answer = trim( self::fill( $p['answer'] ) );
 			if ( '' === $answer ) {
 				continue;
@@ -361,6 +367,9 @@ class WPPHI_Settings {
 				return '';
 			}
 			return 'policy' === $kind ? $all[ sanitize_key( $id ) ]['answer'] : $all[ sanitize_key( $id ) ]['question'];
+		}
+		if ( 'fax' === $field || preg_match( '/^(contact|contact_link|profile):/', $field ) ) {
+			return WPPHI_Site_Info::field( $field );
 		}
 		switch ( $field ) {
 			case 'name':
@@ -408,6 +417,12 @@ class WPPHI_Settings {
 			'star_rating'   => 'Star rating',
 			'rooms'         => 'Number of rooms',
 		);
+		if ( WPPHI_Site_Info::on() ) {
+			$out['fax'] = 'Fax';
+			foreach ( WPPHI_Site_Info::contacts() as $id => $c ) {
+				$out[ 'contact:' . $id ] = $c['label'];
+			}
+		}
 		foreach ( self::policy_choices() as $id => $label ) {
 			$out[ 'policy:' . $id ] = 'Policy: ' . $label;
 		}
@@ -415,14 +430,34 @@ class WPPHI_Settings {
 	}
 
 	public static function link_choices() {
-		return array(
-			'phone_link' => 'Phone (tel:)',
-			'email_link' => 'Email (mailto:)',
-			'line_url'   => 'LINE add-friend link',
-			'map_url'    => 'Map link',
-			'website'    => 'Website',
-			'booking_url' => 'Booking link',
+		$out = array(
+			'phone_link'  => 'Phone (call)',
+			'email_link'  => 'Email',
+			'line_url'    => 'LINE',
+			'map_url'     => 'Google Maps',
+			'booking_url' => 'Book now',
+			'website'     => 'Website',
 		);
+		if ( WPPHI_Site_Info::on() ) {
+			foreach ( WPPHI_Site_Info::contacts() as $id => $c ) {
+				if ( 'text' !== $c['type'] ) {
+					$out[ 'contact_link:' . $id ] = $c['label'];
+				}
+			}
+			foreach ( WPPHI_Site_Info::profiles() as $name => $label ) {
+				$out[ 'profile:' . $name ] = $label;
+			}
+		}
+		return $out;
+	}
+
+	/** Choices with today's value beside each, for the Elementor pickers. Empty facts are marked. */
+	public static function with_values( $choices ) {
+		foreach ( $choices as $k => $label ) {
+			$v = preg_replace( '#^(tel:|mailto:|https?://(www\.)?)#i', '', (string) self::field( $k ) );
+			$choices[ $k ] = $label . ( '' !== $v ? ' · ' . wp_html_excerpt( $v, 36, '…' ) : ' (ยังไม่ได้กรอก)' );
+		}
+		return $choices;
 	}
 
 	/* ---------------------------------------------------------------------
@@ -532,8 +567,9 @@ class WPPHI_Settings {
 			// Unticked checkbox on the settings page.
 			$out['schema']['faq'] = empty( $sc['faq_present'] ) ? 'on' : 'off';
 		}
+		$out['schema']['full']         = isset( $sc['full'] ) && 'on' === $sc['full'] ? 'on' : 'off';
 		$out['display']['time_format'] = isset( $in['display']['time_format'] ) ? sanitize_text_field( wp_unslash( $in['display']['time_format'] ) ) : '';
-		$out                           = array_merge( $out, WPPHI_Content::sanitize( $in ), WPPHI_Venues::sanitize( $in ) );
+		$out                           = array_merge( $out, WPPHI_Content::sanitize( $in ), WPPHI_Venues::sanitize( $in ), WPPHI_Spa::sanitize( $in ) );
 		$out['hotel_src']              = WPPHI_Source::sanitize( isset( $in['hotel_src'] ) ? $in['hotel_src'] : array() );
 
 		return $out;

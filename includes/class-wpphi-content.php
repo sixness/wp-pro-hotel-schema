@@ -22,6 +22,12 @@ class WPPHI_Content {
 			'view'        => 'View',
 			'amenities'   => 'Amenities',
 			'price'       => 'Price from (optional)',
+			'price_unit'  => 'Price unit (per room per night …)',
+			'tax'         => 'Tax in the price (yes/no, included/excluded)',
+			'bedrooms'    => 'Number of bedrooms',
+			'bathrooms'   => 'Number of bathrooms',
+			'beds'        => 'Number of beds',
+			'category'    => 'Room category',
 		);
 	}
 
@@ -39,6 +45,14 @@ class WPPHI_Content {
 			'booking_period' => 'Booking period (book by …)',
 			'stay_period'    => 'Stay period (valid for stays …)',
 			'rooms'          => 'Rooms in this offer (relationship)',
+			'book_from'      => 'Book from (date)',
+			'book_until'     => 'Book until (date)',
+			'stay_from'      => 'Stay from (date)',
+			'stay_until'     => 'Stay until (date)',
+			'min_nights'     => 'Minimum nights',
+			'advance_days'   => 'Book at least … days ahead',
+			'promo_code'     => 'Promo code',
+			'booking_url'    => 'Booking link',
 		);
 	}
 
@@ -79,12 +93,64 @@ class WPPHI_Content {
 
 	/** Custom-field keys used by a post type (non-hidden), most used first. */
 	public static function meta_keys( $post_type ) {
+		$keys = self::all_meta_keys( $post_type );
+		$keys = array_filter( $keys, function ( $k ) use ( $keys ) { // Cells of a repeater are not fields of their own.
+			return ! ( preg_match( '/^(.+?)_\d+_/', $k, $m ) && in_array( $m[1], $keys, true ) );
+		} );
+		foreach ( self::acf_fields( $post_type ) as $f ) { // Fields nobody has filled in yet.
+			if ( ! in_array( $f['name'], $keys, true ) ) {
+				$keys[] = $f['name'];
+			}
+		}
+		sort( $keys );
+		return $keys;
+	}
+
+	/** ACF fields shown on a post type (needs ACF). */
+	public static function acf_fields( $post_type ) {
+		static $cache = array();
+		if ( isset( $cache[ $post_type ] ) ) {
+			return $cache[ $post_type ];
+		}
+		$out = array();
+		if ( function_exists( 'acf_get_field_groups' ) && function_exists( 'acf_get_fields' ) ) {
+			foreach ( acf_get_field_groups( array( 'post_type' => $post_type ) ) as $g ) {
+				foreach ( (array) acf_get_fields( $g ) as $f ) {
+					if ( is_array( $f ) && ! empty( $f['name'] ) && ! in_array( $f['type'], array( 'tab', 'message', 'accordion', 'group', 'clone', 'flexible_content' ), true ) ) {
+						$out[] = $f;
+					}
+				}
+			}
+		}
+		$cache[ $post_type ] = $out;
+		return $out;
+	}
+
+	/** Custom fields with a value on at least one post of the type. */
+	public static function filled_keys( $post_type ) {
+		global $wpdb;
+		return (array) $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT DISTINCT pm.meta_key FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				 WHERE p.post_type = %s AND p.post_status IN ('publish','future','draft','private') AND pm.meta_value <> '' AND pm.meta_value <> 'a:0:{}' AND pm.meta_key NOT LIKE %s",
+				$post_type,
+				$wpdb->esc_like( '_' ) . '%'
+			)
+		);
+	}
+
+	/** Every custom-field key saved on a post type, cells of repeaters included. */
+	public static function all_meta_keys( $post_type ) {
+		static $cache = array();
+		if ( isset( $cache[ $post_type ] ) ) {
+			return $cache[ $post_type ];
+		}
 		global $wpdb;
 		$keys = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				"SELECT pm.meta_key FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 				 WHERE p.post_type = %s AND p.post_status IN ('publish','future','draft','private') AND pm.meta_key NOT LIKE %s
-				 GROUP BY pm.meta_key ORDER BY COUNT(*) DESC, pm.meta_key LIMIT 300",
+				 GROUP BY pm.meta_key ORDER BY COUNT(*) DESC, pm.meta_key LIMIT 2000",
 				$post_type,
 				$wpdb->esc_like( '_' ) . '%'
 			)
@@ -93,7 +159,7 @@ class WPPHI_Content {
 		$keys = array_values( array_filter( (array) $keys, function ( $k ) use ( $skip ) {
 			return ! preg_match( $skip, $k );
 		} ) );
-		sort( $keys );
+		$cache[ $post_type ] = $keys;
 		return $keys;
 	}
 
@@ -151,11 +217,19 @@ class WPPHI_Content {
 			}
 			return '';
 		};
-		$m = function ( $p, $not = '' ) use ( $find, $keys ) {
-			return $find( $p, $keys, 'meta:', $not );
+		// What the site has filled in wins over a field that exists but is empty everywhere.
+		$filled = array_values( array_intersect( $keys, self::filled_keys( $post_type ) ) );
+		$used   = array_values( array_filter( $taxes, function ( $x ) {
+			$terms = get_terms( array( 'taxonomy' => $x, 'hide_empty' => true, 'number' => 1, 'fields' => 'ids' ) );
+			return $terms && ! is_wp_error( $terms );
+		} ) );
+		$m = function ( $p, $not = '' ) use ( $find, $keys, $filled ) {
+			$hit = $find( $p, $filled, 'meta:', $not );
+			return $hit ? $hit : $find( $p, $keys, 'meta:', $not );
 		};
-		$t = function ( $p ) use ( $find, $taxes ) {
-			return $find( $p, $taxes, 'tax:' );
+		$t = function ( $p ) use ( $find, $taxes, $used ) {
+			$hit = $find( $p, $used, 'tax:' );
+			return $hit ? $hit : $find( $p, $taxes, 'tax:' );
 		};
 
 		if ( 'rooms' === $kind ) {
@@ -169,6 +243,12 @@ class WPPHI_Content {
 				'view'        => $t( array( '/view/' ) ) ? $t( array( '/view/' ) ) : $m( array( '/^(room_)?view$/' ) ),
 				'amenities'   => $t( array( '/amenit/', '/facilit|feature/' ) ) ? $t( array( '/amenit/', '/facilit|feature/' ) ) : $m( array( '/^(room_)?amenit/' ), '/icon|image|additional/' ),
 				'price'       => $m( array( '/^(room_)?price$/', '/price_from|starting_price|from_price/' ) ),
+				'price_unit'  => $m( array( '/price_(unit|suffix)|per_night/' ) ),
+				'tax'         => $m( array( '/(^|_)tax/' ) ),
+				'bedrooms'    => $m( array( '/bedrooms?$/' ) ),
+				'bathrooms'   => $m( array( '/bathrooms?$/' ) ),
+				'beds'        => $m( array( '/(^|_)(beds|number_of_beds|bed_count)$/' ) ),
+				'category'    => $t( array( '/room.?(cat|type)|categor/' ) ),
 			);
 			if ( ! $g['description'] ) {
 				$g['description'] = 'excerpt';
@@ -192,7 +272,18 @@ class WPPHI_Content {
 			'booking_period' => $m( array( '/booking_period/', '/book(ing)?_(by|window|dates?)/' ) ),
 			'stay_period'    => $m( array( '/stay_period/', '/valid_(through|until|to)/', '/stay_dates?/' ) ),
 			'rooms'          => $m( array( '/^(offer_)?rooms?$/', '/related_rooms?|room_types?/' ) ),
+			'book_from'      => $m( array( '/book(ing)?_(from|start)/' ) ),
+			'book_until'     => $m( array( '/book(ing)?_(until|end|to)$/' ) ),
+			'stay_from'      => $m( array( '/stay_(from|start)/' ) ),
+			'stay_until'     => $m( array( '/stay_(until|end|to)$/' ) ),
+			'min_nights'     => $m( array( '/min(imum)?_(nights?|stay)/' ) ),
+			'advance_days'   => $m( array( '/advance/' ) ),
+			'promo_code'     => $m( array( '/promo(tion)?_?code|coupon/' ) ),
+			'booking_url'    => $m( array( '/book.*(url|link)/', '/primary_button_url/' ) ),
 		);
+		if ( in_array( 'price_discount_rate', $keys, true ) && ( ! $g['price'] || ! in_array( substr( $g['price'], 5 ), $filled, true ) ) ) {
+			$g['price'] = 'meta:price_discount_rate';
+		}
 		if ( ! $g['description'] ) {
 			$g['description'] = 'excerpt';
 		}
@@ -202,6 +293,45 @@ class WPPHI_Content {
 	/* ---------------------------------------------------------------------
 	 * Reading values
 	 * ------------------------------------------------------------------ */
+
+	/** First field that fits each pattern list; array( 'tax' => pattern ) looks in the taxonomies. $only limits the choice. */
+	public static function pick( $post_type, $want, $only = array() ) {
+		$keys  = self::meta_keys( $post_type );
+		$taxes = array_keys( get_object_taxonomies( $post_type, 'objects' ) );
+		$out   = array();
+		foreach ( $want as $k => $res ) {
+			$out[ $k ] = '';
+			foreach ( $res as $where => $re ) {
+				$from = 'tax' === $where ? $taxes : ( isset( $only[ $k ] ) ? $only[ $k ] : $keys );
+				$hit  = preg_grep( $re, $from );
+				if ( $hit ) {
+					$out[ $k ] = ( 'tax' === $where ? 'tax:' : 'meta:' ) . reset( $hit );
+					break;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/** One value as saved (dates, yes/no). */
+	public static function value( $post_id, $source ) {
+		return self::raw( $post_id, $source );
+	}
+
+	/** A single date in a field (date picker or text) as Y-m-d, or ''. */
+	public static function date( $post_id, $source ) {
+		if ( ! $source ) {
+			return '';
+		}
+		list( $a, $b ) = self::dates( self::raw_text( $post_id, $source ) );
+		return (string) ( $b ? $b : $a );
+	}
+
+	/** Text of a multi-line field as a list; terms and list fields too. */
+	public static function text_lines( $post_id, $source ) {
+		$v = self::raw( $post_id, $source );
+		return is_string( $v ) ? WPPHI_Extra::lines( $v ) : self::lists( $post_id, $source );
+	}
 
 	/** Raw value for a source; arrays for lists. */
 	private static function raw( $post_id, $source ) {
@@ -362,6 +492,11 @@ class WPPHI_Content {
 			return 0 + str_replace( ',', '', $m[0] );
 		}
 		return null;
+	}
+
+	/** Price in a text. A percentage is not a price: "15% off" → null, "THB 1,300++" → 1300. */
+	public static function price( $text ) {
+		return is_numeric( $text ) ? 0 + $text : self::number( preg_replace( '/\d[\d,.]*\s*%/', '', (string) $text ) );
 	}
 
 	/**
@@ -575,16 +710,82 @@ class WPPHI_Content {
 				);
 			}
 		}
-		$price = self::number( self::text( $post_id, self::src( $c, 'price' ) ) );
-		if ( $price ) {
-			$node['offers'] = array(
-				'@type'         => 'Offer',
-				'price'         => $price,
-				'priceCurrency' => WPPHI_Settings::get()['offers']['currency'] ? WPPHI_Settings::get()['offers']['currency'] : 'THB',
-			);
+		foreach ( array( 'bedrooms' => 'numberOfBedrooms', 'bathrooms' => 'numberOfBathroomsTotal' ) as $f => $prop ) {
+			$x = (int) self::number( self::text( $post_id, self::src( $c, $f ) ) );
+			if ( $x ) {
+				$node[ $prop ] = $x;
+			}
+		}
+		$x = (int) self::number( self::text( $post_id, self::src( $c, 'beds' ) ) );
+		if ( $x && isset( $node['bed'] ) && 1 === count( $node['bed'] ) ) {
+			$node['bed'][0]['numberOfBeds'] = $x;
+		}
+		$x = self::lists( $post_id, self::src( $c, 'category' ) );
+		if ( $x ) {
+			$node['accommodationCategory'] = $x[0];
+		}
+		$rate = self::room_rate( $post_id );
+		if ( $rate && ! WPPHI_Extra::full() ) {
+			$node['offers'] = array( '@type' => 'Offer' ) + $rate;
+		}
+		if ( WPPHI_Extra::full() ) { // The price is an Offer of its own (rate_node): a room is a Place, which has no "offers".
+			$pets = WPPHI_Settings::hotel( 'pets' );
+			if ( in_array( $pets, array( 'yes', 'no' ), true ) ) {
+				$node['petsAllowed'] = 'yes' === $pets;
+			}
+			if ( WPPHI_Site_Info::on() && WPPHI_Site_Info::get( 'policy_smoking_allowed' ) ) {
+				$node['smokingAllowed'] = 'yes' === WPPHI_Site_Info::get( 'policy_smoking_allowed' );
+			}
+			if ( WPPHI_Settings::hotel( 'booking_url' ) ) {
+				$node['potentialAction'] = WPPHI_Extra::reserve( WPPHI_Settings::hotel( 'booking_url' ) );
+			}
 		}
 		$node['_own'] = array( 'description', 'image', 'occupancy', 'floorSize', 'bed', 'amenityFeature', 'containedInPlace', 'isPartOf', 'offers' );
 		return apply_filters( 'wpphi_room_schema', $node, $post_id );
+	}
+
+	/** price, priceCurrency and, when a unit or tax field is chosen, priceSpecification. */
+	private static function room_rate( $post_id ) {
+		$c     = self::settings( 'rooms' );
+		$price = self::number( self::text( $post_id, self::src( $c, 'price' ) ) );
+		if ( ! $price ) {
+			return array();
+		}
+		$cur  = WPPHI_Settings::get()['offers']['currency'] ? WPPHI_Settings::get()['offers']['currency'] : 'THB';
+		$cur  = WPPHI_Extra::full() ? WPPHI_Extra::currency( $cur ) : $cur;
+		$unit = self::text( $post_id, self::src( $c, 'price_unit' ) );
+		$tax  = self::src( $c, 'tax' ) ? WPPHI_Extra::tax( self::raw( $post_id, self::src( $c, 'tax' ) ) ) : null;
+		$out  = array( 'price' => $price, 'priceCurrency' => $cur );
+		if ( $unit || null !== $tax || WPPHI_Extra::full() ) {
+			$out['priceSpecification'] = WPPHI_Extra::price_spec( $price, $cur, $tax, $unit );
+		}
+		return $out;
+	}
+
+	/** "Price from" of a room as an Offer about the room, or null. */
+	public static function rate_node( $post_id ) {
+		$rate = self::room_rate( $post_id );
+		if ( ! $rate ) {
+			return null;
+		}
+		$c    = self::settings( 'rooms' );
+		$name = self::text( $post_id, self::src( $c, 'name' ) ? self::src( $c, 'name' ) : 'title' );
+		$book = WPPHI_Settings::hotel( 'booking_url' );
+		return array(
+			'@type'        => 'Offer',
+			'@id'          => get_permalink( $post_id ) . '#rate',
+			'name'         => $name . ' – price from',
+			'url'          => $book ? $book : get_permalink( $post_id ),
+			'availability' => 'https://schema.org/InStock',
+			'itemOffered'  => self::room_ref( $post_id, $name ),
+			'seller'       => WPPHI_Extra::hotel_ref(),
+		) + $rate;
+	}
+
+	/** A room as the thing an offer is about (offers are about products or services, hence both types). */
+	private static function room_ref( $post_id, $name ) {
+		$c = self::settings( 'rooms' );
+		return array( '@type' => array( $c['type'] ? $c['type'] : 'HotelRoom', 'Product' ), '@id' => self::room_id( $post_id ), 'name' => $name, 'url' => get_permalink( $post_id ) );
 	}
 
 	/**
@@ -636,7 +837,11 @@ class WPPHI_Content {
 				$bt = gmdate( 'Y-m-d', strtotime( $exp ) );
 			}
 		}
-		return array( $bf, $bt, $sf, $st );
+		$own = array();
+		foreach ( array( 'book_from', 'book_until', 'stay_from', 'stay_until' ) as $k ) {
+			$own[] = self::date( $post_id, self::src( $c, $k ) );
+		}
+		return array( $own[0] ? $own[0] : $bf, $own[1] ? $own[1] : $bt, $own[2] ? $own[2] : $sf, $own[3] ? $own[3] : $st );
 	}
 
 	private static function raw_text( $post_id, $source ) {
@@ -676,7 +881,8 @@ class WPPHI_Content {
 			$node['category'] = $cat;
 		}
 
-		$price = self::number( self::text( $post_id, self::src( $c, 'price' ) ) );
+		$text  = self::text( $post_id, self::src( $c, 'price' ) );
+		$price = self::price( $text );
 		if ( $price ) {
 			$cur = self::currency( self::text( $post_id, self::src( $c, 'currency' ) ) );
 			if ( ! $cur ) {
@@ -704,6 +910,9 @@ class WPPHI_Content {
 					$spec['valueAddedTaxIncluded'] = false;
 				}
 			}
+			if ( ! isset( $spec['valueAddedTaxIncluded'] ) && false !== strpos( $text, '++' ) ) { // "THB 1,300++": tax and service are added.
+				$spec['valueAddedTaxIncluded'] = false;
+			}
 			$node['priceSpecification'] = $spec;
 		}
 
@@ -724,7 +933,7 @@ class WPPHI_Content {
 		$items = array();
 		foreach ( self::post_ids( $post_id, self::src( $c, 'rooms' ) ) as $rid ) {
 			if ( 'publish' === get_post_status( $rid ) ) {
-				$items[] = array( '@id' => self::room_id( $rid ) );
+				$items[] = WPPHI_Extra::full() ? self::room_ref( $rid, self::text( $rid, 'title' ) ) : array( '@id' => self::room_id( $rid ) );
 			}
 		}
 		foreach ( self::lists( $post_id, self::src( $c, 'inclusions' ) ) as $inc ) {
@@ -733,8 +942,29 @@ class WPPHI_Content {
 				'name'  => $inc,
 			);
 		}
+		if ( ! $items && WPPHI_Extra::full() ) {
+			$items[] = array( '@type' => 'Service', 'name' => $node['name'], 'provider' => WPPHI_Extra::hotel_ref() );
+		}
 		if ( $items ) {
 			$node['itemOffered'] = $items;
+		}
+		foreach ( array( 'min_nights' => 'eligibleDuration', 'advance_days' => 'advanceBookingRequirement' ) as $f => $prop ) {
+			$x = (int) self::number( self::text( $post_id, self::src( $c, $f ) ) );
+			if ( $x ) {
+				$node[ $prop ] = array( '@type' => 'QuantitativeValue', 'minValue' => $x, 'unitCode' => 'DAY' );
+			}
+		}
+		$x = self::text( $post_id, self::src( $c, 'promo_code' ) );
+		if ( $x ) {
+			$node['identifier'] = array( '@type' => 'PropertyValue', 'propertyID' => 'promoCode', 'value' => $x );
+		}
+		$x = self::raw( $post_id, self::src( $c, 'booking_url' ) );
+		$x = is_array( $x ) && isset( $x['url'] ) ? $x['url'] : $x;
+		if ( is_string( $x ) && WPPHI_Extra::outside( trim( $x ) ) ) {
+			$node['potentialAction'] = WPPHI_Extra::reserve( trim( $x ) );
+		}
+		if ( WPPHI_Extra::full() ) {
+			$node['availability'] = 'https://schema.org/InStock';
 		}
 		$node['_own'] = array( 'description', 'image', 'price', 'priceCurrency', 'priceSpecification', 'validFrom', 'validThrough', 'availabilityStarts', 'availabilityEnds', 'itemOffered', 'seller', 'offeredBy', 'category' );
 		return apply_filters( 'wpphi_offer_schema', $node, $post_id );
@@ -798,6 +1028,10 @@ class WPPHI_Content {
 
 		if ( $rooms['post_type'] && is_singular( $rooms['post_type'] ) ) {
 			$out['add'][] = self::room_node( get_queried_object_id() );
+			$rate         = WPPHI_Extra::full() ? self::rate_node( get_queried_object_id() ) : null;
+			if ( $rate ) {
+				$out['add'][] = $rate;
+			}
 		} elseif ( $offer['post_type'] && is_singular( $offer['post_type'] ) ) {
 			$id = get_queried_object_id();
 			if ( ! empty( $offer['hide_expired'] ) && self::offer_expired( $id ) ) {
@@ -863,8 +1097,7 @@ class WPPHI_Content {
 			$map                       = array();
 			foreach ( array_keys( $fields ) as $f ) {
 				$v = isset( $x['map'][ $f ] ) ? (string) $x['map'][ $f ] : '';
-				$v = preg_match( '/^(title|excerpt|content|thumbnail|tax:[a-z0-9_\-]+|meta:[A-Za-z0-9_\-]+)$/', $v ) ? $v : '';
-				$map[ $f ] = $v;
+				$map[ $f ] = WPPHI_Extra::clean_source( $v );
 			}
 			$out[ $kind ]['map'] = $map;
 		}

@@ -4,6 +4,21 @@ One place for a hotel's facts — by **WP Pro Design**. Requires WordPress 6.0+ 
 
 Fill in the hotel's name, address, phone, LINE and one-sentence policies once. The **Policy Facts** widget, the shortcodes, Elementor dynamic tags and the **Hotel + FAQPage JSON-LD** all read from there, so the website and AI search always give the same answer.
 
+## What to install first
+
+Only WordPress 6.0+ with PHP 7.4+. Everything else is optional:
+
+| Plugin | Needed for | Without it |
+|---|---|---|
+| ACF Pro | Nothing | Site Info uses the plugin's own form |
+| Elementor | The widgets | Use the shortcodes |
+| Elementor Pro | Picking phone, email … under Dynamic Tags | Use the link shortcuts (`#site-phone`, `#site-email`, `#site-map` …) or shortcodes |
+| Rank Math / Yoast | Nothing | The plugin prints its own schema |
+
+**New site:** activate, click *เริ่มกรอก Site Info* in the notice (or import a settings file), fill in the tabs, then choose the room and offer post types under Hotel Schema → Rooms & Offers.
+
+**Existing site:** back up, update the plugin, click *นำเข้าข้อมูล* in the notice, check Site Info, then clear the page cache. Undo is under Hotel Schema → Usage & tools. Only remove ACF when no page, template or post type of the site uses it any more: this plugin does not need it, but the design may.
+
 ## Part 1 — Policy Facts
 
 ### Settings (WP admin → Hotel Schema)
@@ -30,7 +45,7 @@ Fill in the hotel's name, address, phone, LINE and one-sentence policies once. T
 Other attributes of `[wpp_policy_facts]`: `icons="no"`, `open="none|all"`, `exclusive="yes"`, `tag="h4"`, `schema="no"`.
 
 ### Dynamic tags (Elementor Pro)
-Group **Hotel Info**: *Hotel Info* (any text field or policy answer) and *Hotel Info link* (tel:, mailto:, LINE, map, website) — e.g. the footer's address and phone.
+Group **Site Info**: *Site Info: text*, *Site Info: link* (tel:, mailto:, LINE, map, booking and every extra contact) and *Site Info: image* (logo, cover).
 
 ### Schema
 - **Hotel** (or Resort …): name, description, url, telephone, email, image, logo, address, geo, hasMap, priceRange, starRating, numberOfRooms, checkinTime, checkoutTime, petsAllowed, sameAs (+ LINE).
@@ -73,6 +88,9 @@ Meeting rooms, ballrooms and wedding venues are typed once (they usually live on
 - Expired packages (valid period or WP Pro Post Expiry date passed) get no schema and leave the catalog.
 - A capacity that cannot fit the size (more than 2.5 guests per m²) shows a warning on the settings page.
 - None of this is `Event`: Event is only for a dated event (a New Year gala), never for a venue or package page.
+
+### Venues, spa and packages kept as posts (1.9.0)
+When a site has a post type for venues or spa pages, choose it in **Venues & Packages** or **Spa**, press **Detect fields**, check the choices and save. Lists of treatments or packages are read from a repeater: choose the repeater, and its columns are filled in from their names. Then switch on **Schema → Complete page schema** and test one page of each kind in the Rich Results Test.
 
 ### Venue Capacity widget (Elementor → WP Pro)
 The venues' size and capacity by layout as a table (cards on phones), from the same settings as the schema. Shortcode: `[wpp_venue_capacity venues="tamarind-bay,marlin" columns="size,theatre,banquet,classroom" both_units="yes" description="yes"]`.

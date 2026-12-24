@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       WP Pro Hotel Schema
  * Description:       One place for a hotel's facts — name, address, phone, LINE and one-sentence policies — shown with the Policy Facts widget for Elementor and shortcodes, with matching Hotel + FAQPage JSON-LD, plus HotelRoom / Offer / ItemList schema built from the site's own room and offer fields, MeetingRoom / EventVenue for meeting and wedding venues and Service / Offer for packages, so the website and AI search read the same answers.
- * Version:           1.6.0
- * Last Updated:      2026-12-22
+ * Version:           1.9.2
+ * Last Updated:      2026-12-24
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            WP Pro Design
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPPHI_VERSION', '1.6.0' );
+define( 'WPPHI_VERSION', '1.9.2' );
 define( 'WPPHI_GITHUB_REPO', 'sixness/wp-pro-hotel-schema' );
 define( 'WPPHI_FILE', __FILE__ );
 define( 'WPPHI_URL', plugin_dir_url( __FILE__ ) );
@@ -27,7 +27,11 @@ define( 'WPPHI_OPTION', 'wpphi_settings' );
 require_once WPPHI_PATH . 'includes/class-wpphi-settings.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-content.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-venues.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-extra.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-spa.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-page.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-source.php';
+require_once WPPHI_PATH . 'includes/class-wpphi-site-info.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-render.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-compare.php';
 require_once WPPHI_PATH . 'includes/class-wpphi-capacity.php';
@@ -37,10 +41,14 @@ require_once WPPHI_PATH . 'includes/updater.php';
 
 if ( is_admin() ) {
 	require_once WPPHI_PATH . 'includes/class-wpphi-admin.php';
+	require_once WPPHI_PATH . 'includes/class-wpphi-site-form.php';
 	WPPHI_Admin::init();
+	WPPHI_Site_Form::init();
 }
 
 WPPHI_Schema::init();
+WPPHI_Page::init();
+WPPHI_Site_Info::init();
 
 add_action( 'wp_enqueue_scripts', 'wpphi_register_assets' );
 add_action( 'elementor/frontend/after_register_styles', 'wpphi_register_assets' );
@@ -99,10 +107,11 @@ add_action(
 		require_once WPPHI_PATH . 'includes/dynamic-tags.php';
 		$dynamic_tags->register_group(
 			'wp-pro-hotel',
-			array( 'title' => esc_html__( 'Hotel Info', 'wp-pro-hotel-schema' ) )
+			array( 'title' => esc_html__( 'Site Info', 'wp-pro-hotel-schema' ) )
 		);
 		$dynamic_tags->register( new WPPHI_Tag_Text() );
 		$dynamic_tags->register( new WPPHI_Tag_URL() );
+		$dynamic_tags->register( new WPPHI_Tag_Image() );
 	}
 );
 

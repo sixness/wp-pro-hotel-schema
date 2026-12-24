@@ -129,3 +129,9 @@ Translations
 --------------------------------------------------------------------------------
 WPML / Polylang: String Translation > admin texts > wpphi_settings (name, description, address,
 labels, questions, answers).
+
+--------------------------------------------------------------------------------
+Hotel Schema > Spa, and Event venues with a page of their own (1.9.0)
+--------------------------------------------------------------------------------
+Choose the post type > Detect fields > check > Save. Treatments and packages come from a repeater;
+its columns are filled in from their names. Schema > Complete page schema connects all pages.

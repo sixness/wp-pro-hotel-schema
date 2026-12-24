@@ -189,6 +189,24 @@ class WPPHI_Source {
 		return $v;
 	}
 
+	/** A field as saved, without ACF's formatting (times, dates, image IDs). */
+	public static function raw_value( $source, $key ) {
+		$id = self::acf_id( $source );
+		if ( ! $id ) {
+			return '';
+		}
+		if ( is_int( $id ) ) {
+			return '_' === $key[0] ? self::field_value( $source, $key ) : get_post_meta( $id, $key, true );
+		}
+		if ( function_exists( 'acf_get_valid_post_id' ) ) {
+			$v = get_option( acf_get_valid_post_id( $id ) . '_' . $key, null ); // The language in use.
+			if ( null !== $v ) {
+				return $v;
+			}
+		}
+		return get_option( $id . '_' . $key, '' );
+	}
+
 	private static function to_text( $v, $hotel_key ) {
 		if ( is_array( $v ) ) {
 			// ACF Google Map field.
@@ -252,6 +270,10 @@ class WPPHI_Source {
 	 * shows what the source says).
 	 */
 	public static function hotel( $key ) {
+		if ( WPPHI_Site_Info::on() ) {
+			$v = WPPHI_Site_Info::hotel( $key );
+			return 'same_as' === $key ? implode( "\n", $v ) : ( null === $v ? null : self::to_text( $v, $key ) );
+		}
 		$src = self::source();
 		$map = self::map();
 		if ( '' === $src || empty( $map[ $key ] ) ) {

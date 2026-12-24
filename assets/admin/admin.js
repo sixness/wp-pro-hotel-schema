@@ -81,6 +81,34 @@
 		var data = sources[$(this).val()] || {};
 		$box.find('.wpphi-src').each(function () { fill($(this), data.sources, $(this).val()); });
 		$box.find('.wpphi-prev').hide();
+		columns($box, false);
+	});
+
+	// Columns of a repeater (treatments, packages): follow the chosen repeater.
+	function columns($box, guess) {
+		var rows = ((sources[$box.find('.wpphi-pt').val()] || {}).rows || {})[$box.find('.wpphi-src[data-field="items"]').val()] || { cols: [], guess: {} };
+		$box.find('.wpphi-col').each(function () {
+			var $s = $(this);
+			var old = $s.val();
+			$s.empty().append($('<option value="">').text('—'));
+			$.each(rows.cols, function (i, c) { $s.append($('<option>').val(c).text(c)); });
+			$s.val(rows.cols.indexOf(old) > -1 ? old : (guess ? (rows.guess[$s.data('col')] || '') : ''));
+		});
+	}
+	$wrap.on('change', '.wpphi-src[data-field="items"]', function () { columns($(this).closest('.wpphi-box'), true); });
+
+	// Facts of the spa: typed, or from a field of an options page or post.
+	function factRow($sel) { $sel.siblings('.wpphi-ftext').prop('hidden', !!$sel.val()); }
+	$wrap.on('change', '.wpphi-fmap', function () { factRow($(this)); });
+	$wrap.on('change', '.wpphi-fsource', function () {
+		var src = (window.wpphiHotelSources || {})[$(this).val()];
+		$(this).closest('.wpphi-facts').find('.wpphi-fmap').each(function () {
+			var $s = $(this);
+			$s.prop('hidden', !src).empty().append($('<option value="">').text('— Type it here —'));
+			$.each((src || {}).fields || {}, function (k, l) { $s.append($('<option>').val(k).text(l)); });
+			$s.val(((src || {}).spa || {})[$s.data('field')] || '');
+			factRow($s);
+		});
 	});
 	$wrap.on('click', '.wpphi-detect', function () {
 		var $box = $(this).closest('.wpphi-box');
@@ -95,6 +123,7 @@
 				n++;
 			}
 		});
+		columns($box, true);
 		$(this).after($('<span class="wpphi-detected">').text(' ' + n + ' filled — check, then save.'));
 		setTimeout(function () { $box.find('.wpphi-detected').fadeOut(400, function () { $(this).remove(); }); }, 4000);
 	});
